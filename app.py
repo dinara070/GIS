@@ -1295,81 +1295,70 @@ if "home" in tab_map:
             </p>
         </div>
         """, unsafe_allow_html=True)
-
-        s1, s2, s3, s4, s5, s6 = st.columns(6)
-        def stat_card(col, icon, value, label, color="#38bdf8"):
-            col.markdown(f"""
-            <div style="background:#1e293b;border-radius:10px;padding:1rem 0.8rem;text-align:center;border:1px solid #334155;">
-                <div style="font-size:1.6rem;">{icon}</div>
-                <div style="color:{color};font-size:1.5rem;font-weight:700;line-height:1.2;">{value}</div>
-                <div style="color:#64748b;font-size:0.75rem;margin-top:3px;">{label}</div>
-            </div>""", unsafe_allow_html=True)
-        n_so = len(st.session_state.org_structure)
-        n_districts = sum(len(v["дільниці"]) for v in st.session_state.org_structure.values())
-        n_accidents = sum("АВАРІЯ" in o.get("status", "") for o in st.session_state.objects)
-        stat_card(s1,"🏭",str(n_so),"Структурних одиниць")
-        stat_card(s2,"🔌",str(n_districts),"Дільниць обслуговування")
-        stat_card(s3,"⚡","148.5 МВт","Потужність мережі","#a78bfa")
         total_consumers = sum(d["consumers_total"] for d in CRM_DISTRICTS)
-        stat_card(s4,"👥",f"{total_consumers:,}".replace(",","ʼ"),"Споживачів (CRM)","#34d399")
         total_debt = sum(d["debt_uah"] for d in CRM_DISTRICTS)
-        stat_card(s5,"💸",f"{total_debt/1_000_000:.1f} млн","Загальний борг, грн","#fb923c")
-        stat_card(s6,"🚨",str(n_accidents),"Активних аварій","#f87171")
+        home.render(current_user, user_role, list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0], [
+            ("🏭", len(st.session_state.org_structure), "Структурних одиниць"),
+            ("🔌", sum(len(v["дільниці"]) for v in st.session_state.org_structure.values()), "Дільниць"),
+            ("⚡", "148.5 МВт", "Потужність мережі"),
+            ("👥", f"{total_consumers:,}".replace(",", "ʼ"), "Споживачів (CRM)"),
+            ("💸", f"{total_debt / 1_000_000:.1f} млн", "Загальний борг, грн"),
+        ])
+        with st.expander("📝 Передача зміни"):
+            extras.H["home"][1]({})
+        with st.expander("🧩 Про систему: модулі, стек, охоплення мережі"):
+            col_feat, col_tech = st.columns([1.1, 0.9])
+            with col_feat:
+                st.markdown("### 🧩 Функціональні модулі системи")
+                modules = [
+                    ("🗺️","Диспетчер ГІС-мапи","Інтерактивна Folium-карта з шарами ЛЕП, зонами СО та кольоровими маркерами аварій."),
+                    ("📐","GIS Editor","Додавання нових об'єктів мережі (опор, ТП) прямо на мапі кліком, без звернення до ІТ-відділу."),
+                    ("🔌","Графік відключень (ГПВ)","Управління черговими графіками погодинних відключень за рівнями обмежень Укренерго, пошук черги за адресою, журнал виконання."),
+                    ("📱","Мобільний клієнт бригади","Цифровий наряд-допуск для виїзних бригад: чек-лист безпеки, звіт про виконану роботу."),
+                    ("📄","Диспетчерська документація","Електронний архів нарядів-допусків з погодженням та ЕЦП, бібліотека ПУЕ/ПТЕ/ПТБ з пошуком."),
+                    ("🌡️","SmartGrid AI — Аналітика","Симуляція навантаження залежно від температури (-20°C…+40°C), детекція аномалій напруги, Threshold Alerts."),
+                    ("💰","CRM та Білінг","Дашборд оплат, теплова карта боргів по дільницях, калькулятор тарифних зон (2/3-зонний лічильник)."),
+                    ("📋","Журнал подій","Повний аудит-лог з фільтрацією за типом події, критичністю та об'єктом."),
+                    ("📅","Планування ТО","Графік регламентного технічного обслуговування."),
+                    ("👥","Управління доступом","Рольова модель (Адмін / Диспетчер / Монтер / CRM). Тільки для адміністраторів."),
+                ]
+                for icon, title, desc in modules:
+                    with st.container(border=True):
+                        st.markdown(f"**{icon} {title}**")
+                        st.caption(desc)
 
-        st.markdown("<div style='margin-top:2rem'></div>", unsafe_allow_html=True)
-        col_feat, col_tech = st.columns([1.1, 0.9])
-        with col_feat:
-            st.markdown("### 🧩 Функціональні модулі системи")
-            modules = [
-                ("🗺️","Диспетчер ГІС-мапи","Інтерактивна Folium-карта з шарами ЛЕП, зонами СО та кольоровими маркерами аварій."),
-                ("📐","GIS Editor","Додавання нових об'єктів мережі (опор, ТП) прямо на мапі кліком, без звернення до ІТ-відділу."),
-                ("🔌","Графік відключень (ГПВ)","Управління черговими графіками погодинних відключень за рівнями обмежень Укренерго, пошук черги за адресою, журнал виконання."),
-                ("📱","Мобільний клієнт бригади","Цифровий наряд-допуск для виїзних бригад: чек-лист безпеки, звіт про виконану роботу."),
-                ("📄","Диспетчерська документація","Електронний архів нарядів-допусків з погодженням та ЕЦП, бібліотека ПУЕ/ПТЕ/ПТБ з пошуком."),
-                ("🌡️","SmartGrid AI — Аналітика","Симуляція навантаження залежно від температури (-20°C…+40°C), детекція аномалій напруги, Threshold Alerts."),
-                ("💰","CRM та Білінг","Дашборд оплат, теплова карта боргів по дільницях, калькулятор тарифних зон (2/3-зонний лічильник)."),
-                ("📋","Журнал подій","Повний аудит-лог з фільтрацією за типом події, критичністю та об'єктом."),
-                ("📅","Планування ТО","Графік регламентного технічного обслуговування."),
-                ("👥","Управління доступом","Рольова модель (Адмін / Диспетчер / Монтер / CRM). Тільки для адміністраторів."),
-            ]
-            for icon, title, desc in modules:
-                with st.container(border=True):
-                    st.markdown(f"**{icon} {title}**")
-                    st.caption(desc)
+            with col_tech:
+                st.markdown("### 🛠️ Технічний стек")
+                st.markdown("""
+                <div style="background:#1e293b;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #334155;font-size:0.88rem;line-height:2;">
+                    <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
+                        <tr><td style="color:#60a5fa;width:38%;padding:4px 0;">🐍 Мова</td><td>Python 3.11+</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">🖥️ Фреймворк</td><td>Streamlit ≥ 1.43</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">🗺️ Картографія</td><td>Folium + streamlit-folium</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">🌡️ SmartGrid AI</td><td>Температурна модель + Anomaly Detection</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">💰 CRM / Білінг</td><td>Теплова карта боргів, тарифний калькулятор</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">📊 Аналітика</td><td>Pandas ≥ 2.1 + Matplotlib + Jinja2</td></tr>
+                        <tr><td style="color:#60a5fa;padding:4px 0;">📦 Версія</td><td>v6.0 — травень 2026</td></tr>
+                    </table>
+                </div>
+                """, unsafe_allow_html=True)
 
-        with col_tech:
-            st.markdown("### 🛠️ Технічний стек")
-            st.markdown("""
-            <div style="background:#1e293b;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #334155;font-size:0.88rem;line-height:2;">
-                <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
-                    <tr><td style="color:#60a5fa;width:38%;padding:4px 0;">🐍 Мова</td><td>Python 3.11+</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">🖥️ Фреймворк</td><td>Streamlit ≥ 1.37</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">🗺️ Картографія</td><td>Folium + streamlit-folium</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">🌡️ SmartGrid AI</td><td>Температурна модель + Anomaly Detection</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">💰 CRM / Білінг</td><td>Теплова карта боргів, тарифний калькулятор</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">📊 Аналітика</td><td>Pandas ≥ 2.1 + Matplotlib + Jinja2</td></tr>
-                    <tr><td style="color:#60a5fa;padding:4px 0;">📦 Версія</td><td>v6.0 — травень 2026</td></tr>
-                </table>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.markdown("<div style='margin-top:1.2rem'></div>", unsafe_allow_html=True)
-            st.markdown("### 🗂️ Охоплення мережі")
-            coverage = {k: len(v["дільниці"]) for k, v in st.session_state.org_structure.items()}
-            fig_h, ax_h = plt.subplots(figsize=(5, 3.2))
-            fig_h.patch.set_facecolor("#1e293b")
-            ax_h.set_facecolor("#1e293b")
-            bars = ax_h.barh([k.replace("СО «","").replace("»","") for k in coverage.keys()],
-                             list(coverage.values()), color="#3b82f6", height=0.55)
-            ax_h.bar_label(bars, fmt="%d дільн.", color="#93c5fd", fontsize=8, padding=3)
-            ax_h.tick_params(colors="#94a3b8", labelsize=8)
-            ax_h.spines[:].set_color("#334155")
-            ax_h.set_xlabel("Кількість дільниць", color="#64748b", fontsize=8)
-            ax_h.set_xlim(0, 7)
-            plt.tight_layout()
-            st.pyplot(fig_h)
-            plt.close(fig_h)
-
+                st.markdown("<div style='margin-top:1.2rem'></div>", unsafe_allow_html=True)
+                st.markdown("### 🗂️ Охоплення мережі")
+                coverage = {k: len(v["дільниці"]) for k, v in st.session_state.org_structure.items()}
+                fig_h, ax_h = plt.subplots(figsize=(5, 3.2))
+                fig_h.patch.set_facecolor("#1e293b")
+                ax_h.set_facecolor("#1e293b")
+                bars = ax_h.barh([k.replace("СО «","").replace("»","") for k in coverage.keys()],
+                                 list(coverage.values()), color="#3b82f6", height=0.55)
+                ax_h.bar_label(bars, fmt="%d дільн.", color="#93c5fd", fontsize=8, padding=3)
+                ax_h.tick_params(colors="#94a3b8", labelsize=8)
+                ax_h.spines[:].set_color("#334155")
+                ax_h.set_xlabel("Кількість дільниць", color="#64748b", fontsize=8)
+                ax_h.set_xlim(0, 7)
+                plt.tight_layout()
+                st.pyplot(fig_h)
+                plt.close(fig_h)
         st.markdown("""
         <div style="background:#0f172a;border:1px solid #1e3a5f;border-radius:10px;
                     padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem;">
@@ -1378,7 +1367,7 @@ if "home" in tab_map:
             <span style="color:#475569;font-size:0.8rem;">ІТ-відділ: it@voe.com.ua</span>
         </div>
         """, unsafe_allow_html=True)
-        home.render(current_user, user_role, list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
+
 
 # ==========================================
 # ВКЛАДКА: ДИСПЕТЧЕР МАПИ
