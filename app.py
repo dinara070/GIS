@@ -1271,7 +1271,6 @@ def generate_demo_voltage_log(nominal=220, hours=24, seed=7):
 
 if "home" in tab_map:
     with tab_map["home"]:
-        home.render(current_user, user_role, list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
         st.markdown("""
         <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#0f172a 100%);
                     border-radius:16px;padding:3rem 2.5rem 2.5rem;margin-bottom:2rem;
@@ -1379,6 +1378,7 @@ if "home" in tab_map:
             <span style="color:#475569;font-size:0.8rem;">ІТ-відділ: it@voe.com.ua</span>
         </div>
         """, unsafe_allow_html=True)
+        home.render(current_user, user_role, list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
 
 # ==========================================
 # ВКЛАДКА: ДИСПЕТЧЕР МАПИ
