@@ -11,6 +11,7 @@ import random as _rnd
 import random
 import shared_store
 import board
+import extras
 from html import escape as esc
 
 try:
@@ -4757,5 +4758,8 @@ if "users" in tab_map:
 if "board" in tab_map:
     with tab_map["board"]:
         board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe)
+
+extras.render(tab_map, role=user_role, user=current_user, safe=csv_safe,
+              ppe=get_ppe_status, off=get_off_hours_for_queue)
 
 shared_store.sync()
