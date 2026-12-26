@@ -4757,7 +4757,8 @@ if "users" in tab_map:
 
 if "board" in tab_map:
     with tab_map["board"]:
-        board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe)
+        board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe, BRIGADE_NAMES,
+                     list(NOTIFY_PRIORITIES), NOTIFY_CHANNELS)
 
 extras.render(tab_map, role=user_role, user=current_user, safe=csv_safe,
               ppe=get_ppe_status, off=get_off_hours_for_queue,
