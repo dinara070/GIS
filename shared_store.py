@@ -7,6 +7,7 @@ import streamlit as st
 
 PATH = os.environ.get("DISPATCH_STATE_FILE", "dispatch_state.pkl")
 KEYS = (
+    "incidents", "incident_counter",
     "notifications", "notification_counter", "client_requests", "request_counter",
     "objects", "log_data", "schedule_data", "inventory", "inventory_counter",
     "permits", "permit_counter", "safety_briefings", "safety_briefing_counter",
