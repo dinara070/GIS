@@ -52,3 +52,16 @@ def test_board_dispatch():
     n = len(at.session_state["notifications"])
     at.button(key="board_send").click().run()
     assert not at.exception and len(at.session_state["notifications"]) == n + 1
+
+
+def test_incident_lifecycle():
+    at = session("dispatcher")
+    at.text_input(key="inc_cause").set_value("Обрив проводу").run()
+    at.button(key="inc_add").click().run()
+    assert not at.exception
+    inc = at.session_state["incidents"][0]
+    for _ in range(3):
+        at.button(key=f"inc_next_{inc['id']}").click().run()
+    assert not at.exception and at.session_state["incidents"][0]["stage"] == 3
+    obj = next(o for o in at.session_state["objects"] if o["name"] == inc["object"])
+    assert obj["status"] != "АВАРІЯ"
