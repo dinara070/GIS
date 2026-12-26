@@ -21,3 +21,10 @@ def test_sessions_share_data():
     a.run(); b.run()
     assert b.session_state["request_counter"] == 5000
     assert os.path.getsize(os.environ["DISPATCH_STATE_FILE"]) > 0
+
+
+def test_board_search():
+    at = session("dispatcher")
+    at.text_input(key="board_query").set_value("ТП-245").run()
+    assert not at.exception
+    assert any(m.value.startswith("**Об'єкти:") for m in at.markdown)
