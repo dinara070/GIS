@@ -4760,6 +4760,7 @@ if "board" in tab_map:
         board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe)
 
 extras.render(tab_map, role=user_role, user=current_user, safe=csv_safe,
-              ppe=get_ppe_status, off=get_off_hours_for_queue)
+              ppe=get_ppe_status, off=get_off_hours_for_queue,
+              questions=LMS_QUESTION_BANK)
 
 shared_store.sync()
