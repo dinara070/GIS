@@ -12,6 +12,7 @@ import random
 import shared_store
 import board
 import extras
+import incidents
 from html import escape as esc
 
 try:
@@ -994,6 +995,7 @@ NORMATIVE_LIBRARY = [
 ]
 NORMATIVE_CODES = sorted(set(d["код"] for d in NORMATIVE_LIBRARY))
 
+incidents.init()
 shared_store.sync()
 # обраний об'єкт має посилатися на спільний список
 st.session_state.selected_object = next(
@@ -1006,7 +1008,7 @@ st.session_state.selected_object = next(
 # ==========================================
 TAB_DEFINITIONS = {
     "dispatcher_tabs": [
-        ("🏠 Головна", "home"), ("📟 Табло", "board"),
+        ("🏠 Головна", "home"), ("📟 Табло", "board"), ("🚑 Аварії", "incidents"),
         ("🗺️ Диспетчер мапи", "map"),
         ("📦 Ресурси (Склад)", "assets"),
         ("📨 Заявки клієнтів", "requests"),
@@ -1022,7 +1024,7 @@ TAB_DEFINITIONS = {
         ("📋 Журнал подій", "log"), ("📅 Планування ТО", "schedule"),
     ],
     "admin_tabs": [
-        ("🏠 Головна", "home"), ("📟 Табло", "board"),
+        ("🏠 Головна", "home"), ("📟 Табло", "board"), ("🚑 Аварії", "incidents"),
         ("🗺️ Диспетчер мапи", "map"),
         ("📐 GIS Editor", "gis_editor"),
         ("📦 Ресурси (Склад)", "assets"),
@@ -1048,6 +1050,7 @@ TAB_DEFINITIONS = {
         ("⚡ Укренерго / ГПВ", "ukrenergo"),
     ],
     "brigade_tabs": [
+        ("🚑 Аварії", "incidents"),
         ("🏠 Головна", "home"),
         ("📨 Заявки клієнтів", "requests"),
         ("🚨 Сповіщення", "notifications"),
@@ -4759,6 +4762,11 @@ if "board" in tab_map:
     with tab_map["board"]:
         board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe, BRIGADE_NAMES,
                      list(NOTIFY_PRIORITIES), NOTIFY_CHANNELS)
+
+if "incidents" in tab_map:
+    with tab_map["incidents"]:
+        incidents.render(current_user, user_role, BRIGADE_NAMES,
+                         list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
 
 extras.render(tab_map, role=user_role, user=current_user, safe=csv_safe,
               ppe=get_ppe_status, off=get_off_hours_for_queue,
