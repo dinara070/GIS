@@ -4750,3 +4750,6 @@ if "users" in tab_map:
                 row[tab] = "✅" if tab in role_tabs else "🚫"
             matrix_data.append(row)
         st.dataframe(pd.DataFrame(matrix_data).set_index("Роль"), use_container_width=True)
+
+import extras
+extras.render(tab_map, globals())
