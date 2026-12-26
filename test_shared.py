@@ -65,3 +65,15 @@ def test_incident_lifecycle():
     assert not at.exception and at.session_state["incidents"][0]["stage"] == 3
     obj = next(o for o in at.session_state["objects"] if o["name"] == inc["object"])
     assert obj["status"] != "АВАРІЯ"
+
+
+def test_incident_note_and_cancel():
+    at = session("dispatcher")
+    at.text_input(key="inc_cause").set_value("Помилковий виклик").run()
+    at.button(key="inc_add").click().run()
+    key = at.session_state["incidents"][0]["id"]
+    at.text_input(key=f"inc_note_{key}").set_value("Прибули").run()
+    at.button(key=f"inc_addnote_{key}").click().run()
+    at.button(key=f"inc_cancel_{key}").click().run()
+    inc = at.session_state["incidents"][0]
+    assert not at.exception and inc["cancelled"] and len(inc["notes"]) == 1
