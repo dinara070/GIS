@@ -10,6 +10,7 @@ import datetime
 import random as _rnd
 import random
 import shared_store
+import board
 from html import escape as esc
 
 try:
@@ -271,17 +272,7 @@ with st.sidebar:
     st.markdown(f"*{current_user['subdivision']}*")
     st.divider()
     st.markdown(f"🟢 Сеанс активний  \n`{datetime.datetime.now().strftime('%d.%m.%Y %H:%M')}`")
-    if "notifications" in st.session_state:
-        if user_role == "brigade":
-            _unread_n = sum(
-                1 for n in st.session_state.notifications
-                if (n["Отримувач"] in ("Усі бригади", current_user["subdivision"]))
-                and current_user["login"] not in n["Прочитано_ким"]
-            )
-        else:
-            _unread_n = sum(1 for n in st.session_state.notifications if n["Статус"] == "Доставлено")
-        if _unread_n > 0:
-            st.warning(f"🚨 Непрочитаних сповіщень: **{_unread_n}**")
+    board.notification_badge(user_role, current_user)
     if st.button("🚪 Вийти з системи", use_container_width=True):
         do_logout()
         st.rerun()
@@ -1014,7 +1005,8 @@ st.session_state.selected_object = next(
 # ==========================================
 TAB_DEFINITIONS = {
     "dispatcher_tabs": [
-        ("🏠 Головна", "home"), ("🗺️ Диспетчер мапи", "map"),
+        ("🏠 Головна", "home"), ("📟 Табло", "board"),
+        ("🗺️ Диспетчер мапи", "map"),
         ("📦 Ресурси (Склад)", "assets"),
         ("📨 Заявки клієнтів", "requests"),
         ("🚨 Сповіщення", "notifications"),
@@ -1029,7 +1021,8 @@ TAB_DEFINITIONS = {
         ("📋 Журнал подій", "log"), ("📅 Планування ТО", "schedule"),
     ],
     "admin_tabs": [
-        ("🏠 Головна", "home"), ("🗺️ Диспетчер мапи", "map"),
+        ("🏠 Головна", "home"), ("📟 Табло", "board"),
+        ("🗺️ Диспетчер мапи", "map"),
         ("📐 GIS Editor", "gis_editor"),
         ("📦 Ресурси (Склад)", "assets"),
         ("📨 Заявки клієнтів", "requests"),
@@ -4760,5 +4753,9 @@ if "users" in tab_map:
                 row[tab] = "✅" if tab in role_tabs else "🚫"
             matrix_data.append(row)
         st.dataframe(pd.DataFrame(matrix_data).set_index("Роль"), use_container_width=True)
+
+if "board" in tab_map:
+    with tab_map["board"]:
+        board.render(REQUEST_PRIORITY_SLA_HOURS, csv_safe)
 
 shared_store.sync()
