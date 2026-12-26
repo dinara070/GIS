@@ -9,6 +9,7 @@ import hmac
 import datetime
 import random as _rnd
 import random
+import shared_store
 from html import escape as esc
 
 try:
@@ -261,6 +262,8 @@ if "notifications" not in st.session_state:
             "Статус": "Прочитано" if minutes_ago > 60 else "Доставлено",
             "Прочитано_ким": [current_user["login"]] if minutes_ago > 60 else [],
         })
+
+shared_store.sync()  # щоб лічильник сповіщень був актуальний
 
 with st.sidebar:
     st.markdown(f"### {ROLE_LABELS.get(user_role, '👤 Користувач')}")
@@ -998,6 +1001,13 @@ NORMATIVE_LIBRARY = [
      "теги": ["домедична допомога", "ураження струмом", "безпека"]},
 ]
 NORMATIVE_CODES = sorted(set(d["код"] for d in NORMATIVE_LIBRARY))
+
+shared_store.sync()
+# обраний об'єкт має посилатися на спільний список
+st.session_state.selected_object = next(
+    (o for o in st.session_state.objects if o["name"] == st.session_state.selected_object["name"]),
+    st.session_state.objects[0],
+)
 
 # ==========================================
 # ГОЛОВНЕ МЕНЮ
@@ -4750,3 +4760,5 @@ if "users" in tab_map:
                 row[tab] = "✅" if tab in role_tabs else "🚫"
             matrix_data.append(row)
         st.dataframe(pd.DataFrame(matrix_data).set_index("Роль"), use_container_width=True)
+
+shared_store.sync()
