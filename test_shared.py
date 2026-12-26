@@ -1,4 +1,5 @@
 import os, tempfile
+import pytest
 os.environ["DISPATCH_STATE_FILE"] = os.path.join(tempfile.mkdtemp(), "s.pkl")
 from streamlit.testing.v1 import AppTest
 
@@ -28,3 +29,8 @@ def test_board_search():
     at.text_input(key="board_query").set_value("ТП-245").run()
     assert not at.exception
     assert any(m.value.startswith("**Об'єкти:") for m in at.markdown)
+
+
+@pytest.mark.parametrize("role", ["admin", "dispatcher", "brigade", "crm"])
+def test_every_role_renders(role):
+    assert not session(role).exception
