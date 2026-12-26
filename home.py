@@ -35,6 +35,15 @@ def weather(lat, lon):
         return json.load(r)["daily"]
 
 
+def cards(items):
+    for col, (icon, value, label) in zip(st.columns(len(items)), items):
+        col.markdown(
+            '<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:.8rem;'
+            f'text-align:center;margin-bottom:.6rem"><div style="font-size:1.3rem">{icon}</div>'
+            f'<div style="color:#38bdf8;font-size:1.5rem;font-weight:700">{value}</div>'
+            f'<div style="color:#94a3b8;font-size:.8rem">{label}</div></div>', unsafe_allow_html=True)
+
+
 def draw(view, objects, incidents):
     ukraine = view == "Україна"
     m = folium.Map(location=(48.6, 31.2) if ukraine else (49.0, 28.6), zoom_start=6 if ukraine else 8)
@@ -59,12 +68,11 @@ def draw(view, objects, incidents):
     return m
 
 
-def render(user, role, priority, channel):
+def render(user, role, priority, channel, passport):
     s = st.session_state
     now = dt.datetime.now(ZoneInfo("Europe/Kyiv"))
     hello = "Доброго ранку" if 5 <= now.hour < 12 else "Добрий день" if 12 <= now.hour < 18 else "Добрий вечір"
-    st.divider()
-    st.subheader(f"{hello}, {user['display_name']}")
+    st.markdown(f"#### {hello}, {escape(user['display_name'])}")
     st.caption(f"{now:%d.%m.%Y, %H:%M} за Києвом")
 
     incidents = s.get("incidents", [])
@@ -72,36 +80,40 @@ def render(user, role, priority, channel):
     values = [("Об'єктів мережі", len(s.objects)), ("З відхиленнями", len(bad)),
               ("Активні аварії", sum(i["stage"] < 3 for i in incidents)),
               ("Відкриті заявки", sum(r["Статус"] not in ("Виконано", "Відхилено") for r in s.client_requests))]
-    for col, (label, value) in zip(st.columns(4), values):
-        col.container(border=True).metric(label, value)
+    live = [(icon, value, label) for icon, (label, value) in zip(("📍", "⚠️", "🚨", "📨"), values)]
+    cards(passport)
+    cards(live)
 
-    st.markdown("#### Погода для виїзних бригад")
-    town = st.selectbox("Місто", list(BASES), key="home_town")
-    try:
-        w = weather(*BASES[town])
-        for n, col in enumerate(st.columns(3)):
-            with col.container(border=True):
-                st.metric(["Сьогодні", "Завтра", "Післязавтра"][n],
-                          f"{round(w['temperature_2m_min'][n])}…{round(w['temperature_2m_max'][n])} °C")
-                gust, rain = w["wind_gusts_10m_max"][n], w["precipitation_sum"][n]
-                st.write(f"Пориви до {gust:.0f} м/с, опади {rain:.1f} мм")
-                if gust >= 15:
-                    st.warning("Сильний вітер: можливі обриви")
-                if rain > 0 and w["temperature_2m_min"][n] <= 1 and w["temperature_2m_max"][n] >= -3:
-                    st.warning("Ризик ожеледі на проводах")
-        st.caption("Прогноз: Open-Meteo. Пороги попереджень орієнтовні.")
-    except Exception:
-        st.info("Прогноз погоди зараз недоступний. Інші дані на сторінці працюють.")
+    map_col, weather_col = st.columns([2.3, 1])
+    with weather_col:
+        st.markdown("#### Погода для виїзних бригад")
+        town = st.selectbox("Місто", list(BASES), key="home_town")
+        try:
+            w = weather(*BASES[town])
+            for n, col in enumerate([st, st, st]):
+                with col.container(border=True):
+                    st.metric(["Сьогодні", "Завтра", "Післязавтра"][n],
+                              f"{round(w['temperature_2m_min'][n])}…{round(w['temperature_2m_max'][n])} °C")
+                    gust, rain = w["wind_gusts_10m_max"][n], w["precipitation_sum"][n]
+                    st.write(f"Пориви до {gust:.0f} м/с, опади {rain:.1f} мм")
+                    if gust >= 15:
+                        st.warning("Сильний вітер: можливі обриви")
+                    if rain > 0 and w["temperature_2m_min"][n] <= 1 and w["temperature_2m_max"][n] >= -3:
+                        st.warning("Ризик ожеледі на проводах")
+            st.caption("Прогноз: Open-Meteo. Пороги попереджень орієнтовні.")
+        except Exception:
+            st.info("Прогноз погоди зараз недоступний. Інші дані на сторінці працюють.")
 
-    st.markdown("#### Карта")
-    view = st.radio("Масштаб", ["Вінницька область", "Україна"], horizontal=True, key="home_view")
-    if folium:
-        st_folium(draw(view, s.objects, incidents), height=620, use_container_width=True,
-                  returned_objects=[], key=f"home_map_{view}")
-        st.caption("Зелений: норма. Жовтий: попередження. Червоний: аварія. Синє коло: база СО. "
-                   "Межі: OpenStreetMap.")
-    else:
-        st.info("Щоб побачити карту, встановіть folium і streamlit-folium.")
+    with map_col:
+        st.markdown("#### Карта")
+        view = st.radio("Масштаб", ["Вінницька область", "Україна"], horizontal=True, key="home_view")
+        if folium:
+            st_folium(draw(view, s.objects, incidents), height=640, use_container_width=True,
+                      returned_objects=[], key=f"home_map_{view}")
+            st.caption("Зелений: норма. Жовтий: попередження. Червоний: аварія. Синє коло: база СО. "
+                       "Межі: OpenStreetMap.")
+        else:
+            st.info("Щоб побачити карту, встановіть folium і streamlit-folium.")
 
     st.markdown("#### Швидкі дії")
     a, b, c = st.columns(3)
