@@ -263,6 +263,6 @@ def password(c):
 
 def render(tab_map, **ctx):
     for key, (title, fn) in H.items():
-        if key in tab_map:
+        if key in tab_map and key != "home":  # Головна викликає свій блок сама
             with tab_map[key], st.expander(f"✨ {title}", expanded=key in OPEN):
                 fn(ctx)
