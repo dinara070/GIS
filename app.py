@@ -28,29 +28,18 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] {
-    background: radial-gradient(1200px 500px at 80% -10%, #12376f 0%, #06142b 60%);
+/* Суцільна риска під усіма вкладками меню — включно з тими, що виходять за межі
+   видимої області та доступні через прокрутку/стрілку "›" (інакше в них риска зникає). */
+.stTabs [data-baseweb="tab-list"] {
+    border-bottom: 1px solid #334155;
+    gap: 4px;
 }
-[data-testid="stHeader"] { background: transparent; }
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0d2a57, #071a38);
-    border-right: 1px solid #1e4478;
-}
-h1, h2, h3 { color: #f4f8ff; letter-spacing: -0.01em; }
-.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid #1e4478; }
 .stTabs [data-baseweb="tab-list"] button[data-baseweb="tab"] {
-    padding: 0 14px; border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid #334155 !important;
 }
-.stTabs [data-baseweb="tab-list"] button[data-baseweb="tab"]:hover { background: #102d5c; }
 .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
-    background: #14407f; color: #ffffff;
+    border-bottom: 2px solid #ef4444 !important;
 }
-.stTabs [data-baseweb="tab-highlight"] { background: #4da3ff; }
-[data-testid="stMetric"] { border-left: 3px solid #4da3ff; padding-left: 12px; }
-[data-testid="stMetricValue"] { color: #7cc0ff; }
-.stButton button, .stDownloadButton button { border-radius: 8px; border-color: #2d5a94; }
-.stButton button:hover, .stDownloadButton button:hover { border-color: #4da3ff; }
-[data-testid="stExpander"], [data-testid="stDataFrame"] { border-radius: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -889,7 +878,7 @@ PERMIT_WORK_TYPES = [
 ]
 PERMIT_STATUS_FLOW = ["Чернетка", "Погоджено диспетчером", "Видано бригаді", "У виконанні", "Закрито", "Скасовано"]
 PERMIT_STATUS_COLORS = {
-    "Чернетка": "#9db7da", "Погоджено диспетчером": "#38bdf8", "Видано бригаді": "#a855f7",
+    "Чернетка": "#94a3b8", "Погоджено диспетчером": "#38bdf8", "Видано бригаді": "#a855f7",
     "У виконанні": "#f59e0b", "Закрито": "#22c55e", "Скасовано": "#ef4444",
 }
 
@@ -939,7 +928,7 @@ if "permit_counter" not in st.session_state:
     st.session_state.permit_counter = len(st.session_state.permits)
 
 def get_permit_status_color(status):
-    return PERMIT_STATUS_COLORS.get(status, "#9db7da")
+    return PERMIT_STATUS_COLORS.get(status, "#94a3b8")
 
 # ── Бібліотека нормативної документації (ПУЕ / ПТЕ / ПТБ) ──
 NORMATIVE_LIBRARY = [
@@ -1235,8 +1224,8 @@ def build_folium_map(objects, active_layers):
             ).add_to(shield_group)
         shield_group.add_to(fmap)
     legend_html = """
-    <div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:#0f2a52;color:#f1f5f9;
-                padding:12px 16px;border-radius:8px;font-size:12px;border:1px solid #1e4478;
+    <div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:#1e293b;color:#f1f5f9;
+                padding:12px 16px;border-radius:8px;font-size:12px;border:1px solid #334155;
                 box-shadow:0 2px 8px rgba(0,0,0,.5)">
       <b style="font-size:13px">Легенда</b><br>
       <span style="color:#ef4444">●</span> Аварія &nbsp;
@@ -1278,7 +1267,7 @@ def generate_demo_voltage_log(nominal=220, hours=24, seed=7):
 if "home" in tab_map:
     with tab_map["home"]:
         st.markdown("""
-        <div style="background:linear-gradient(135deg,#081a36 0%,#1e3a5f 60%,#081a36 100%);
+        <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#0f172a 100%);
                     border-radius:16px;padding:3rem 2.5rem 2.5rem;margin-bottom:2rem;
                     border:1px solid #1e3a5f;position:relative;overflow:hidden;">
             <div style="position:absolute;top:-40px;right:-40px;font-size:220px;opacity:0.04;line-height:1;">⚡</div>
@@ -1295,7 +1284,7 @@ if "home" in tab_map:
                     </div>
                 </div>
             </div>
-            <p style="color:#9db7da;font-size:1rem;max-width:700px;margin:1rem 0 0 0;line-height:1.7;">
+            <p style="color:#94a3b8;font-size:1rem;max-width:700px;margin:1rem 0 0 0;line-height:1.7;">
                 Єдина цифрова платформа оперативного управління, моніторингу, технічного обслуговування
                 та комерційного обліку електричних мереж Вінницької області.
             </p>
@@ -1305,10 +1294,10 @@ if "home" in tab_map:
         s1, s2, s3, s4, s5, s6 = st.columns(6)
         def stat_card(col, icon, value, label, color="#38bdf8"):
             col.markdown(f"""
-            <div style="background:#0f2a52;border-radius:10px;padding:1rem 0.8rem;text-align:center;border:1px solid #1e4478;">
+            <div style="background:#1e293b;border-radius:10px;padding:1rem 0.8rem;text-align:center;border:1px solid #334155;">
                 <div style="font-size:1.6rem;">{icon}</div>
                 <div style="color:{color};font-size:1.5rem;font-weight:700;line-height:1.2;">{value}</div>
-                <div style="color:#6f8fbb;font-size:0.75rem;margin-top:3px;">{label}</div>
+                <div style="color:#64748b;font-size:0.75rem;margin-top:3px;">{label}</div>
             </div>""", unsafe_allow_html=True)
         n_so = len(st.session_state.org_structure)
         n_districts = sum(len(v["дільниці"]) for v in st.session_state.org_structure.values())
@@ -1346,8 +1335,8 @@ if "home" in tab_map:
         with col_tech:
             st.markdown("### 🛠️ Технічний стек")
             st.markdown("""
-            <div style="background:#0f2a52;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #1e4478;font-size:0.88rem;line-height:2;">
-                <table style="width:100%;border-collapse:collapse;color:#c9dbf5;">
+            <div style="background:#1e293b;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #334155;font-size:0.88rem;line-height:2;">
+                <table style="width:100%;border-collapse:collapse;color:#cbd5e1;">
                     <tr><td style="color:#60a5fa;width:38%;padding:4px 0;">🐍 Мова</td><td>Python 3.11+</td></tr>
                     <tr><td style="color:#60a5fa;padding:4px 0;">🖥️ Фреймворк</td><td>Streamlit ≥ 1.37</td></tr>
                     <tr><td style="color:#60a5fa;padding:4px 0;">🗺️ Картографія</td><td>Folium + streamlit-folium</td></tr>
@@ -1363,25 +1352,25 @@ if "home" in tab_map:
             st.markdown("### 🗂️ Охоплення мережі")
             coverage = {k: len(v["дільниці"]) for k, v in st.session_state.org_structure.items()}
             fig_h, ax_h = plt.subplots(figsize=(5, 3.2))
-            fig_h.patch.set_facecolor("#0f2a52")
-            ax_h.set_facecolor("#0f2a52")
+            fig_h.patch.set_facecolor("#1e293b")
+            ax_h.set_facecolor("#1e293b")
             bars = ax_h.barh([k.replace("СО «","").replace("»","") for k in coverage.keys()],
                              list(coverage.values()), color="#3b82f6", height=0.55)
             ax_h.bar_label(bars, fmt="%d дільн.", color="#93c5fd", fontsize=8, padding=3)
-            ax_h.tick_params(colors="#9db7da", labelsize=8)
-            ax_h.spines[:].set_color("#1e4478")
-            ax_h.set_xlabel("Кількість дільниць", color="#6f8fbb", fontsize=8)
+            ax_h.tick_params(colors="#94a3b8", labelsize=8)
+            ax_h.spines[:].set_color("#334155")
+            ax_h.set_xlabel("Кількість дільниць", color="#64748b", fontsize=8)
             ax_h.set_xlim(0, 7)
             plt.tight_layout()
             st.pyplot(fig_h)
             plt.close(fig_h)
 
         st.markdown("""
-        <div style="background:#081a36;border:1px solid #1e3a5f;border-radius:10px;
+        <div style="background:#0f172a;border:1px solid #1e3a5f;border-radius:10px;
                     padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem;">
-            <span style="color:#2d5a94;font-size:0.8rem;">© 2026 АТ «Вінницяобленерго» — ГІС ДС v6.0</span>
-            <span style="color:#2d5a94;font-size:0.8rem;">🔒 Конфіденційна інформація. Доступ суворо за ролями.</span>
-            <span style="color:#2d5a94;font-size:0.8rem;">ІТ-відділ: it@voe.com.ua</span>
+            <span style="color:#475569;font-size:0.8rem;">© 2026 АТ «Вінницяобленерго» — ГІС ДС v6.0</span>
+            <span style="color:#475569;font-size:0.8rem;">🔒 Конфіденційна інформація. Доступ суворо за ролями.</span>
+            <span style="color:#475569;font-size:0.8rem;">ІТ-відділ: it@voe.com.ua</span>
         </div>
         """, unsafe_allow_html=True)
 
@@ -1764,7 +1753,7 @@ if "assets" in tab_map:
 
         def _color_asset_status(val):
             colors = {"🔴 Немає в наявності": "#ef4444", "🟡 Низький запас": "#f59e0b", "🟢 Норма": "#22c55e"}
-            return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+            return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
 
         if not inv_display_df.empty:
             st.dataframe(style_map(inv_display_df.style, _color_asset_status, ["Статус"]),
@@ -1778,16 +1767,16 @@ if "assets" in tab_map:
             cnt = sum(1 for i in inv_all if i["СО"] == so_name and get_stock_status(i["Кількість"], i["Мін. запас"])[0] != "🟢 Норма")
             deficit_by_so[so_name.replace("СО «", "").replace("»", "")] = cnt
         fig_def, ax_def = plt.subplots(figsize=(9, 3.2))
-        fig_def.patch.set_facecolor("#081a36")
-        ax_def.set_facecolor("#0f2a52")
+        fig_def.patch.set_facecolor("#0f172a")
+        ax_def.set_facecolor("#1e293b")
         bar_colors_def = ["#ef4444" if v >= 3 else ("#f59e0b" if v >= 1 else "#22c55e") for v in deficit_by_so.values()]
-        bars_def = ax_def.bar(list(deficit_by_so.keys()), list(deficit_by_so.values()), color=bar_colors_def, width=0.6, edgecolor="#081a36")
+        bars_def = ax_def.bar(list(deficit_by_so.keys()), list(deficit_by_so.values()), color=bar_colors_def, width=0.6, edgecolor="#0f172a")
         ax_def.bar_label(bars_def, color="#e2e8f0", fontsize=8, padding=3)
-        ax_def.tick_params(colors="#9db7da", labelsize=7.5, axis="x", rotation=20)
-        ax_def.tick_params(colors="#9db7da", labelsize=8, axis="y")
-        ax_def.set_ylabel("Позицій з дефіцитом", color="#6f8fbb", fontsize=8)
-        ax_def.spines[:].set_color("#1e4478")
-        ax_def.grid(True, alpha=0.1, color="#1e4478", axis="y")
+        ax_def.tick_params(colors="#94a3b8", labelsize=7.5, axis="x", rotation=20)
+        ax_def.tick_params(colors="#94a3b8", labelsize=8, axis="y")
+        ax_def.set_ylabel("Позицій з дефіцитом", color="#64748b", fontsize=8)
+        ax_def.spines[:].set_color("#334155")
+        ax_def.grid(True, alpha=0.1, color="#334155", axis="y")
         plt.tight_layout()
         st.pyplot(fig_def)
         plt.close(fig_def)
@@ -1864,7 +1853,7 @@ if "requests" in tab_map:
             sla_h = REQUEST_PRIORITY_SLA_HOURS.get(req["Пріоритет"], 72)
             elapsed = (datetime.datetime.now() - req["_created_dt"]).total_seconds() / 3600
             if req["Статус"] in ("Виконано", "Відхилено"):
-                return "✅ Закрито", "#6f8fbb"
+                return "✅ Закрито", "#64748b"
             if elapsed > sla_h:
                 return f"🔴 Прострочено ({elapsed - sla_h:.0f} год)", "#ef4444"
             remaining = sla_h - elapsed
@@ -1949,11 +1938,11 @@ if "requests" in tab_map:
         for req in filtered:
             sla_label, sla_color = _sla_status(req)
             status_colors = {"Нова": "#38bdf8", "В роботі": "#f59e0b", "Передано бригаді": "#a855f7",
-                              "Виконано": "#22c55e", "Відхилено": "#6f8fbb"}
+                              "Виконано": "#22c55e", "Відхилено": "#64748b"}
             with st.container(border=True):
                 hcol1, hcol2, hcol3 = st.columns([2.2, 1, 1])
                 hcol1.markdown(f"**{req['id']} — {req['ПІБ / Організація']}** · {req['Телефон']}")
-                hcol2.markdown(f"<span style='color:{status_colors.get(req['Статус'],'#6f8fbb')};font-weight:700'>{esc(req['Статус'])}</span>", unsafe_allow_html=True)
+                hcol2.markdown(f"<span style='color:{status_colors.get(req['Статус'],'#64748b')};font-weight:700'>{esc(req['Статус'])}</span>", unsafe_allow_html=True)
                 hcol3.markdown(f"<span style='color:{sla_color};font-size:0.85rem'>{sla_label}</span>", unsafe_allow_html=True)
                 st.caption(f"📍 {req['Адреса'] or '—'} · 🏷️ {req['Тип звернення']} · ⚡ Пріоритет: {req['Пріоритет']} · 🕐 {req['Створено']}")
                 st.write(req["Опис"])
@@ -2125,7 +2114,7 @@ if "notifications" in tab_map:
         st.caption(f"Знайдено: {len(filtered_notifs)} із {len(visible_notifs)} повідомлень")
 
         for n in filtered_notifs:
-            prio_color = NOTIFY_PRIORITIES.get(n["Пріоритет"], "#6f8fbb")
+            prio_color = NOTIFY_PRIORITIES.get(n["Пріоритет"], "#64748b")
             already_read_by_me = current_user["login"] in n["Прочитано_ким"]
             with st.container(border=True):
                 hn1, hn2, hn3 = st.columns([2.2, 1, 1])
@@ -2320,7 +2309,7 @@ if "safety" in tab_map:
 
             def _color_ppe_status(val):
                 colors = {"🔴 Прострочено": "#ef4444", "🟡 Плановий огляд": "#f59e0b", "🟢 Дійсний": "#22c55e"}
-                return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+                return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
 
             if not ppe_display_df.empty:
                 st.dataframe(style_map(ppe_display_df.style, _color_ppe_status, ["Статус"]),
@@ -2798,7 +2787,7 @@ if "documents" in tab_map:
             doc_badge_colors = {"ПУЕ": "#38bdf8", "ПТЕ": "#a855f7", "ПТБ": "#ef4444"}
             if lib_filtered:
                 for item in lib_filtered:
-                    badge_color = doc_badge_colors.get(item["код"], "#6f8fbb")
+                    badge_color = doc_badge_colors.get(item["код"], "#64748b")
                     with st.container(border=True):
                         st.markdown(
                             f"<span style='background:{badge_color};color:#fff;border-radius:4px;"
@@ -3209,7 +3198,7 @@ if "lms" in tab_map:
             def _color_cert_status(val):
                 colors = {"🟢 Атестований": "#22c55e", "🟡 Термін спливає": "#f59e0b",
                           "🔴 Прострочено": "#ef4444", "🔴 Не атестований": "#ef4444"}
-                return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+                return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
 
             st.dataframe(style_map(pd.DataFrame(cert_rows).style, _color_cert_status, ["Статус"]),
                          use_container_width=True, hide_index=True)
@@ -3224,18 +3213,18 @@ if "lms" in tab_map:
 
             if topic_scores:
                 fig_lms, ax_lms = plt.subplots(figsize=(8, 3.2))
-                fig_lms.patch.set_facecolor("#081a36")
-                ax_lms.set_facecolor("#0f2a52")
+                fig_lms.patch.set_facecolor("#0f172a")
+                ax_lms.set_facecolor("#1e293b")
                 bar_colors_lms = ["#22c55e" if v >= LMS_PASS_THRESHOLD_PCT else "#ef4444" for v in topic_scores.values()]
-                bars_lms = ax_lms.bar(list(topic_scores.keys()), list(topic_scores.values()), color=bar_colors_lms, width=0.5, edgecolor="#081a36")
+                bars_lms = ax_lms.bar(list(topic_scores.keys()), list(topic_scores.values()), color=bar_colors_lms, width=0.5, edgecolor="#0f172a")
                 ax_lms.bar_label(bars_lms, fmt="%.0f%%", color="#e2e8f0", fontsize=9, padding=3)
-                ax_lms.axhline(y=LMS_PASS_THRESHOLD_PCT, color="#9db7da", linestyle="--", linewidth=1,
+                ax_lms.axhline(y=LMS_PASS_THRESHOLD_PCT, color="#94a3b8", linestyle="--", linewidth=1,
                                label=f"Поріг складання {LMS_PASS_THRESHOLD_PCT}%")
-                ax_lms.set_ylabel("Середній бал, %", color="#6f8fbb", fontsize=8)
-                ax_lms.tick_params(colors="#9db7da", labelsize=8)
-                ax_lms.spines[:].set_color("#1e4478")
-                ax_lms.legend(fontsize=7.5, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5")
-                ax_lms.grid(True, alpha=0.1, color="#1e4478", axis="y")
+                ax_lms.set_ylabel("Середній бал, %", color="#64748b", fontsize=8)
+                ax_lms.tick_params(colors="#94a3b8", labelsize=8)
+                ax_lms.spines[:].set_color("#334155")
+                ax_lms.legend(fontsize=7.5, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1")
+                ax_lms.grid(True, alpha=0.1, color="#334155", axis="y")
                 ax_lms.set_ylim(0, 105)
                 plt.tight_layout()
                 st.pyplot(fig_lms)
@@ -3290,25 +3279,25 @@ if "mobile" in tab_map:
         st.title("📱 Цифровий кабінет лінійної бригади")
         hdr1, hdr2, hdr3 = st.columns(3)
         hdr1.markdown(f"""
-        <div style="background:#0f2a52;border-radius:8px;padding:0.7rem 1rem;border:1px solid #1e4478;">
-            <div style="color:#6f8fbb;font-size:0.75rem;">👷 Оператор</div>
+        <div style="background:#1e293b;border-radius:8px;padding:0.7rem 1rem;border:1px solid #334155;">
+            <div style="color:#64748b;font-size:0.75rem;">👷 Оператор</div>
             <div style="color:#f1f5f9;font-weight:600;font-size:0.9rem;">{esc(current_user['display_name'])}</div>
-            <div style="color:#9db7da;font-size:0.75rem;">{esc(current_user['subdivision'])}</div>
+            <div style="color:#94a3b8;font-size:0.75rem;">{esc(current_user['subdivision'])}</div>
         </div>""", unsafe_allow_html=True)
         geo_status_color = "#22c55e" if st.session_state.geo_arrived else "#f59e0b"
         geo_status_label = "📍 Прибуття зафіксовано" if st.session_state.geo_arrived else "⏳ Очікування прибуття"
         hdr2.markdown(f"""
-        <div style="background:#0f2a52;border-radius:8px;padding:0.7rem 1rem;border:1px solid #1e4478;">
-            <div style="color:#6f8fbb;font-size:0.75rem;">🛰️ GPS-статус</div>
+        <div style="background:#1e293b;border-radius:8px;padding:0.7rem 1rem;border:1px solid #334155;">
+            <div style="color:#64748b;font-size:0.75rem;">🛰️ GPS-статус</div>
             <div style="color:{geo_status_color};font-weight:600;font-size:0.9rem;">{geo_status_label}</div>
-            <div style="color:#9db7da;font-size:0.75rem;">{"%.4f° N, %.4f° E" % (st.session_state.geo_lat, st.session_state.geo_lon) if st.session_state.geo_lat else "Координати не визначено"}</div>
+            <div style="color:#94a3b8;font-size:0.75rem;">{"%.4f° N, %.4f° E" % (st.session_state.geo_lat, st.session_state.geo_lon) if st.session_state.geo_lat else "Координати не визначено"}</div>
         </div>""", unsafe_allow_html=True)
         _hdr_photo_count = len(st.session_state.camera_shots) + len(st.session_state.uploaded_photos)
         hdr3.markdown(f"""
-        <div style="background:#0f2a52;border-radius:8px;padding:0.7rem 1rem;border:1px solid #1e4478;">
-            <div style="color:#6f8fbb;font-size:0.75rem;">📸 Фотозвіт</div>
+        <div style="background:#1e293b;border-radius:8px;padding:0.7rem 1rem;border:1px solid #334155;">
+            <div style="color:#64748b;font-size:0.75rem;">📸 Фотозвіт</div>
             <div style="color:#60a5fa;font-weight:600;font-size:0.9rem;">{_hdr_photo_count} фото прикріплено</div>
-            <div style="color:#9db7da;font-size:0.75rem;">{"✅ Готово до відправки" if _hdr_photo_count > 0 else "Фото не додано"}</div>
+            <div style="color:#94a3b8;font-size:0.75rem;">{"✅ Готово до відправки" if _hdr_photo_count > 0 else "Фото не додано"}</div>
         </div>""", unsafe_allow_html=True)
         st.markdown("<div style='margin-top:1rem'></div>", unsafe_allow_html=True)
         st.markdown("""
@@ -3321,8 +3310,8 @@ if "mobile" in tab_map:
                 ТП-Шаргород-100 — Планова діагностика шин
             </div>
             <div style="display:flex;gap:1.5rem;margin-top:6px;flex-wrap:wrap;">
-                <span style="color:#9db7da;font-size:0.82rem;">🏢 СО «Жмеринські ЕМ» / Шаргородська дільниця</span>
-                <span style="color:#9db7da;font-size:0.82rem;">📍 48.7364° N, 28.0822° E</span>
+                <span style="color:#94a3b8;font-size:0.82rem;">🏢 СО «Жмеринські ЕМ» / Шаргородська дільниця</span>
+                <span style="color:#94a3b8;font-size:0.82rem;">📍 48.7364° N, 28.0822° E</span>
                 <span style="color:#fbbf24;font-size:0.82rem;">⚡ Критичність: Висока</span>
             </div>
         </div>
@@ -3354,7 +3343,7 @@ if "mobile" in tab_map:
                         else:
                             st.warning(f"⚠️ Далеко від об'єкта: **{dist:.2f} км**")
                         st.markdown(f"""
-                        <div style="background:#081a36;border-radius:8px;padding:0.6rem 0.9rem;font-size:0.82rem;color:#9db7da;margin-top:0.5rem;">
+                        <div style="background:#0f172a;border-radius:8px;padding:0.6rem 0.9rem;font-size:0.82rem;color:#94a3b8;margin-top:0.5rem;">
                             🕐 Час: <b style="color:#f1f5f9">{st.session_state.geo_time}</b><br>
                             📍 Координати: <b style="color:#60a5fa">{st.session_state.geo_lat:.4f}° N, {st.session_state.geo_lon:.4f}° E</b>
                         </div>""", unsafe_allow_html=True)
@@ -3466,21 +3455,21 @@ if "mobile" in tab_map:
             readiness = sum([all_checks, has_comment, has_geo, photo_count > 0])
             readiness_pct = int(readiness / 4 * 100)
             readiness_colors = {0:"#ef4444",1:"#f59e0b",2:"#fbbf24",3:"#a3e635",4:"#22c55e"}
-            readiness_color = readiness_colors.get(readiness, "#6f8fbb")
+            readiness_color = readiness_colors.get(readiness, "#64748b")
             st.markdown(f"""
-            <div style="background:#0f2a52;border-radius:10px;padding:0.8rem 1.2rem;border:1px solid #1e4478;margin-bottom:0.8rem;">
+            <div style="background:#1e293b;border-radius:10px;padding:0.8rem 1.2rem;border:1px solid #334155;margin-bottom:0.8rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <span style="color:#9db7da;font-size:0.82rem;font-weight:600;">📊 Готовність наряду до закриття</span>
+                    <span style="color:#94a3b8;font-size:0.82rem;font-weight:600;">📊 Готовність наряду до закриття</span>
                     <span style="color:{readiness_color};font-weight:700;">{readiness_pct}%</span>
                 </div>
-                <div style="background:#081a36;border-radius:6px;height:8px;overflow:hidden;">
+                <div style="background:#0f172a;border-radius:6px;height:8px;overflow:hidden;">
                     <div style="background:{readiness_color};width:{readiness_pct}%;height:100%;border-radius:6px;"></div>
                 </div>
                 <div style="display:flex;gap:1rem;margin-top:8px;font-size:0.75rem;flex-wrap:wrap;">
-                    <span style="color:{'#22c55e' if all_checks else '#2d5a94'};">{'✅' if all_checks else '⬜'} Чек-лист</span>
-                    <span style="color:{'#22c55e' if has_geo else '#2d5a94'};">{'✅' if has_geo else '⬜'} GPS</span>
-                    <span style="color:{'#22c55e' if has_comment else '#2d5a94'};">{'✅' if has_comment else '⬜'} Звіт</span>
-                    <span style="color:{'#22c55e' if photo_count > 0 else '#2d5a94'};">{'✅' if photo_count > 0 else '⬜'} Фото ({photo_count})</span>
+                    <span style="color:{'#22c55e' if all_checks else '#475569'};">{'✅' if all_checks else '⬜'} Чек-лист</span>
+                    <span style="color:{'#22c55e' if has_geo else '#475569'};">{'✅' if has_geo else '⬜'} GPS</span>
+                    <span style="color:{'#22c55e' if has_comment else '#475569'};">{'✅' if has_comment else '⬜'} Звіт</span>
+                    <span style="color:{'#22c55e' if photo_count > 0 else '#475569'};">{'✅' if photo_count > 0 else '⬜'} Фото ({photo_count})</span>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -3564,9 +3553,9 @@ if "analytics" in tab_map:
             elif temperature <= 20: season_label, season_color = "🌿 Весна / Осінь", "#34d399"
             elif temperature <= 30: season_label, season_color = "☀️ Тепло", "#fbbf24"
             else: season_label, season_color = "🔥 Спека", "#f87171"
-            st.markdown(f"""<div style="background:#0f2a52;border-radius:10px;padding:0.9rem 1.1rem;border-left:4px solid {season_color};margin-top:0.4rem;">
+            st.markdown(f"""<div style="background:#1e293b;border-radius:10px;padding:0.9rem 1.1rem;border-left:4px solid {season_color};margin-top:0.4rem;">
                 <div style="color:{season_color};font-weight:700;">{season_label}</div>
-                <div style="color:#9db7da;font-size:0.82rem;margin-top:4px;">t°: <b style="color:#f1f5f9">{temperature}°C</b></div>
+                <div style="color:#94a3b8;font-size:0.82rem;margin-top:4px;">t°: <b style="color:#f1f5f9">{temperature}°C</b></div>
             </div>""", unsafe_allow_html=True)
         BASE_LOAD = [65, 50, 85, 110, 140, 148, 90]
         hours = [f"{i}:00" for i in range(0, 25, 4)]
@@ -3582,24 +3571,24 @@ if "analytics" in tab_map:
         overload_hours = [hours[i] for i, v in enumerate(predicted_load) if v > LOAD_THRESHOLD_HIGH]
         underload_hours = [hours[i] for i, v in enumerate(predicted_load) if v < LOAD_THRESHOLD_LOW]
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.2))
-        fig.patch.set_facecolor("#081a36")
-        ax1.set_facecolor("#0f2a52")
+        fig.patch.set_facecolor("#0f172a")
+        ax1.set_facecolor("#1e293b")
         ax1.plot(hours, actual_load, label="Фактичне навантаження (МВт)", color="#38bdf8", marker="o", linewidth=2.5, markersize=6)
         ax1.plot(hours, predicted_load, label=f"Прогноз SmartGrid AI ({temperature}°C)", color="#a855f7", linestyle="--", linewidth=2)
         ax1.axhline(y=LOAD_THRESHOLD_HIGH, color="#ef4444", linestyle=":", linewidth=1.5)
         ax1.axhline(y=LOAD_THRESHOLD_LOW, color="#f59e0b", linestyle=":", linewidth=1.5)
-        ax1.set_xticks(range(len(hours))); ax1.set_xticklabels(hours, color="#9db7da", fontsize=8)
+        ax1.set_xticks(range(len(hours))); ax1.set_xticklabels(hours, color="#94a3b8", fontsize=8)
         ax1.set_title(f"Прогноз навантаження при {temperature}°C", color="#f1f5f9", fontsize=10)
-        ax1.legend(fontsize=7, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5")
-        ax1.grid(True, alpha=0.15, color="#1e4478"); ax1.tick_params(colors="#6f8fbb"); ax1.spines[:].set_color("#1e4478")
-        ax1.set_ylabel("МВт", color="#6f8fbb", fontsize=9)
+        ax1.legend(fontsize=7, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1")
+        ax1.grid(True, alpha=0.15, color="#334155"); ax1.tick_params(colors="#64748b"); ax1.spines[:].set_color("#334155")
+        ax1.set_ylabel("МВт", color="#64748b", fontsize=9)
         ax1.set_ylim(0, max(200, max(max(predicted_load), max(actual_load)) * 1.1))
-        ax2.set_facecolor("#0f2a52")
+        ax2.set_facecolor("#1e293b")
         current_logs_df = pd.DataFrame(st.session_state.log_data)
         types_distribution = current_logs_df["Тип"].value_counts()
         wedge_colors = ["#ef4444","#f59e0b","#10b981","#38bdf8","#bc5090"]
-        wedges, texts, autotexts = ax2.pie(types_distribution.values, labels=types_distribution.index, colors=wedge_colors[:len(types_distribution)], autopct="%1.1f%%", startangle=90, wedgeprops=dict(edgecolor="#081a36", linewidth=2))
-        for t in texts: t.set_color("#9db7da"); t.set_fontsize(8)
+        wedges, texts, autotexts = ax2.pie(types_distribution.values, labels=types_distribution.index, colors=wedge_colors[:len(types_distribution)], autopct="%1.1f%%", startangle=90, wedgeprops=dict(edgecolor="#0f172a", linewidth=2))
+        for t in texts: t.set_color("#94a3b8"); t.set_fontsize(8)
         for at in autotexts: at.set_color("#f1f5f9"); at.set_fontsize(8)
         ax2.set_title("Розподіл подій у журналі", color="#f1f5f9", fontsize=10)
         plt.tight_layout(pad=2.0); st.pyplot(fig); plt.close(fig)
@@ -3705,8 +3694,8 @@ if "diagnostics" in tab_map:
 
                 # ── Графік з підсвіченими відхиленнями ──────────
                 fig_v, ax_v = plt.subplots(figsize=(11, 4))
-                fig_v.patch.set_facecolor("#081a36")
-                ax_v.set_facecolor("#0f2a52")
+                fig_v.patch.set_facecolor("#0f172a")
+                ax_v.set_facecolor("#1e293b")
                 x_vals = work_df["Час"]
                 ax_v.plot(x_vals, work_df["Напруга"], color="#38bdf8", linewidth=1.2, zorder=2, label="Виміряна напруга")
                 for status_label, color in [("🟡 Попередження (межа допуску)", "#f59e0b"),
@@ -3714,17 +3703,17 @@ if "diagnostics" in tab_map:
                     mask = work_df["Статус"] == status_label
                     if mask.any():
                         ax_v.scatter(x_vals[mask], work_df.loc[mask, "Напруга"], color=color, s=20, zorder=3, label=status_label)
-                ax_v.axhline(nominal, color="#9db7da", linewidth=1, alpha=0.6, label=f"Номінал {nominal} В")
+                ax_v.axhline(nominal, color="#94a3b8", linewidth=1, alpha=0.6, label=f"Номінал {nominal} В")
                 ax_v.axhline(normal_high, color="#fbbf24", linestyle="--", linewidth=1, alpha=0.7)
                 ax_v.axhline(normal_low, color="#fbbf24", linestyle="--", linewidth=1, alpha=0.7, label="±5% (норм. допустиме)")
                 ax_v.axhline(limit_high, color="#ef4444", linestyle=":", linewidth=1.3, alpha=0.8)
                 ax_v.axhline(limit_low, color="#ef4444", linestyle=":", linewidth=1.3, alpha=0.8, label="±10% (гранично допустиме, ГОСТ)")
                 ax_v.fill_between(x_vals, normal_low, normal_high, color="#22c55e", alpha=0.05)
-                ax_v.set_ylabel("Напруга, В", color="#6f8fbb", fontsize=9)
-                ax_v.tick_params(colors="#9db7da", labelsize=8)
-                ax_v.spines[:].set_color("#1e4478")
-                ax_v.legend(fontsize=7.2, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5", loc="upper right", ncol=2)
-                ax_v.grid(True, alpha=0.12, color="#1e4478")
+                ax_v.set_ylabel("Напруга, В", color="#64748b", fontsize=9)
+                ax_v.tick_params(colors="#94a3b8", labelsize=8)
+                ax_v.spines[:].set_color("#334155")
+                ax_v.legend(fontsize=7.2, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1", loc="upper right", ncol=2)
+                ax_v.grid(True, alpha=0.12, color="#334155")
                 fig_v.autofmt_xdate()
                 plt.tight_layout()
                 st.pyplot(fig_v)
@@ -3764,7 +3753,7 @@ if "diagnostics" in tab_map:
                 if episodes:
                     def _color_episode_status(val):
                         colors = {"🔴 Критичне відхилення (поза ГОСТ)": "#ef4444", "🟡 Попередження (межа допуску)": "#f59e0b"}
-                        return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+                        return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
                     st.dataframe(style_map(pd.DataFrame(episodes).style, _color_episode_status, ["Найгірший статус"]),
                                  use_container_width=True, hide_index=True)
                 else:
@@ -3803,7 +3792,7 @@ if "diagnostics" in tab_map:
                     def _color_row_status(val):
                         colors = {"🔴 Критичне відхилення (поза ГОСТ)": "#ef4444",
                                   "🟡 Попередження (межа допуску)": "#f59e0b", "🟢 Норма": "#22c55e"}
-                        return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+                        return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
                     st.dataframe(style_map(work_df.style, _color_row_status, ["Статус"]),
                                  use_container_width=True, hide_index=True, height=300)
                     st.download_button("📥 Завантажити оброблений лог (.csv)",
@@ -3840,10 +3829,10 @@ if "crm" in tab_map:
         def crm_kpi(col, icon, value, label, delta=None, delta_color="#22c55e"):
             delta_html = f'<div style="color:{delta_color};font-size:0.75rem;margin-top:2px;">{delta}</div>' if delta else ""
             col.markdown(f"""
-            <div style="background:#0f2a52;border-radius:10px;padding:0.9rem 0.7rem;text-align:center;border:1px solid #1e4478;">
+            <div style="background:#1e293b;border-radius:10px;padding:0.9rem 0.7rem;text-align:center;border:1px solid #334155;">
                 <div style="font-size:1.5rem;">{icon}</div>
                 <div style="color:#f1f5f9;font-size:1.3rem;font-weight:700;line-height:1.2;">{value}</div>
-                <div style="color:#6f8fbb;font-size:0.72rem;margin-top:3px;">{label}</div>
+                <div style="color:#64748b;font-size:0.72rem;margin-top:3px;">{label}</div>
                 {delta_html}
             </div>""", unsafe_allow_html=True)
 
@@ -3899,12 +3888,12 @@ if "crm" in tab_map:
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
                     <span style="color:#e2e8f0;font-size:0.85rem;font-weight:600;">{row['Дільниця']}</span>
                     <span style="color:{color};font-weight:700;font-size:0.85rem;">{pct_val}%
-                      &nbsp;<span style="color:#2d5a94;font-weight:400;font-size:0.75rem;">
+                      &nbsp;<span style="color:#475569;font-weight:400;font-size:0.75rem;">
                         (борг: {row['Борг (млн грн)']} млн грн)
                       </span>
                     </span>
                   </div>
-                  <div style="background:#081a36;border-radius:6px;height:10px;overflow:hidden;">
+                  <div style="background:#0f172a;border-radius:6px;height:10px;overflow:hidden;">
                     <div style="background:{color};width:{pct_val}%;height:100%;border-radius:6px;"></div>
                   </div>
                 </div>
@@ -3922,8 +3911,8 @@ if "crm" in tab_map:
                     key="crm_district_select"
                 )
                 fig_dyn, ax_dyn = plt.subplots(figsize=(6.5, 3.8))
-                fig_dyn.patch.set_facecolor("#081a36")
-                ax_dyn.set_facecolor("#0f2a52")
+                fig_dyn.patch.set_facecolor("#0f172a")
+                ax_dyn.set_facecolor("#1e293b")
                 palette = ["#38bdf8","#a855f7","#10b981","#f59e0b","#f87171","#34d399","#60a5fa","#fbbf24"]
                 for i, d in enumerate(CRM_DISTRICTS):
                     if d["name"] in selected_districts:
@@ -3932,11 +3921,11 @@ if "crm" in tab_map:
                                     linewidth=2, color=palette[i % len(palette)], label=d["name"][:18])
                 ax_dyn.axhline(y=85, color="#ef4444", linestyle="--", linewidth=1, alpha=0.7, label="Ціль 85%")
                 ax_dyn.set_ylim(50, 105)
-                ax_dyn.tick_params(colors="#9db7da", labelsize=8)
-                ax_dyn.spines[:].set_color("#1e4478")
-                ax_dyn.set_ylabel("% оплати", color="#6f8fbb", fontsize=8)
-                ax_dyn.legend(fontsize=7, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5", loc="lower left")
-                ax_dyn.grid(True, alpha=0.1, color="#1e4478")
+                ax_dyn.tick_params(colors="#94a3b8", labelsize=8)
+                ax_dyn.spines[:].set_color("#334155")
+                ax_dyn.set_ylabel("% оплати", color="#64748b", fontsize=8)
+                ax_dyn.legend(fontsize=7, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1", loc="lower left")
+                ax_dyn.grid(True, alpha=0.1, color="#334155")
                 plt.tight_layout()
                 st.pyplot(fig_dyn)
                 plt.close(fig_dyn)
@@ -3949,15 +3938,15 @@ if "crm" in tab_map:
                 _k_scale = (total_debt / 1_000_000) / sum(_debt_share.values())
                 debt_cats = {k: round(v * _k_scale, 2) for k, v in _debt_share.items()}
                 fig_pie2, ax_pie2 = plt.subplots(figsize=(5, 3.8))
-                fig_pie2.patch.set_facecolor("#081a36")
-                ax_pie2.set_facecolor("#081a36")
+                fig_pie2.patch.set_facecolor("#0f172a")
+                ax_pie2.set_facecolor("#0f172a")
                 pie_colors = ["#3b82f6","#a855f7","#f59e0b","#10b981","#ef4444"]
                 wedges2, texts2, autotexts2 = ax_pie2.pie(
                     list(debt_cats.values()), labels=list(debt_cats.keys()),
                     colors=pie_colors, autopct="%1.1f%%", startangle=90,
-                    wedgeprops=dict(edgecolor="#081a36", linewidth=2)
+                    wedgeprops=dict(edgecolor="#0f172a", linewidth=2)
                 )
-                for t in texts2: t.set_color("#9db7da"); t.set_fontsize(8)
+                for t in texts2: t.set_color("#94a3b8"); t.set_fontsize(8)
                 for at in autotexts2: at.set_color("#f1f5f9"); at.set_fontsize(8)
                 ax_pie2.set_title(f"Борг за категоріями, млн грн (разом {total_debt/1_000_000:.1f})", color="#f1f5f9", fontsize=9)
                 plt.tight_layout()
@@ -4041,14 +4030,14 @@ if "crm" in tab_map:
 
                     # Легенда
                     legend_debt = """
-                    <div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:#0f2a52;
+                    <div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:#1e293b;
                                 color:#f1f5f9;padding:12px 16px;border-radius:8px;font-size:12px;
-                                border:1px solid #1e4478;">
+                                border:1px solid #334155;">
                       <b>Рівень заборгованості</b><br>
                       <span style="color:#22c55e">●</span> &lt; 2 млн грн — норма<br>
                       <span style="color:#f59e0b">●</span> 2–4 млн грн — підвищений<br>
                       <span style="color:#ef4444">●</span> &gt; 4 млн грн — критичний<br>
-                      <i style="color:#6f8fbb;font-size:10px">Розмір кола ∝ сумі боргу</i>
+                      <i style="color:#64748b;font-size:10px">Розмір кола ∝ сумі боргу</i>
                     </div>"""
                     debt_map.get_root().html.add_child(folium.Element(legend_debt))
                     _finish_map(debt_map)
@@ -4068,21 +4057,21 @@ if "crm" in tab_map:
                 # Гістограма боргів
                 st.markdown("#### 📊 Порівняння боргів по дільницях")
                 fig_debt_bar, ax_db = plt.subplots(figsize=(8, 3.2))
-                fig_debt_bar.patch.set_facecolor("#081a36")
-                ax_db.set_facecolor("#0f2a52")
+                fig_debt_bar.patch.set_facecolor("#0f172a")
+                ax_db.set_facecolor("#1e293b")
                 debt_vals = [d["debt_uah"]/1_000_000 for d in CRM_DISTRICTS]
                 dist_names = [d["name"][:16] for d in CRM_DISTRICTS]
                 bar_clrs = ["#ef4444" if v >= 4 else ("#f59e0b" if v >= 2 else "#22c55e") for v in debt_vals]
-                bars_db = ax_db.bar(dist_names, debt_vals, color=bar_clrs, width=0.6, edgecolor="#081a36")
+                bars_db = ax_db.bar(dist_names, debt_vals, color=bar_clrs, width=0.6, edgecolor="#0f172a")
                 ax_db.bar_label(bars_db, fmt="%.1f", color="#e2e8f0", fontsize=8, padding=3, label_type="edge")
                 ax_db.axhline(y=4.0, color="#ef4444", linestyle="--", linewidth=1, alpha=0.7, label="Критичний поріг 4 млн")
                 ax_db.axhline(y=2.0, color="#f59e0b", linestyle="--", linewidth=1, alpha=0.7, label="Підвищений поріг 2 млн")
-                ax_db.set_ylabel("Борг, млн грн", color="#6f8fbb", fontsize=8)
-                ax_db.tick_params(colors="#9db7da", labelsize=7, axis="x", rotation=25)
-                ax_db.tick_params(colors="#9db7da", labelsize=8, axis="y")
-                ax_db.spines[:].set_color("#1e4478")
-                ax_db.legend(fontsize=7.5, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5")
-                ax_db.grid(True, alpha=0.1, color="#1e4478", axis="y")
+                ax_db.set_ylabel("Борг, млн грн", color="#64748b", fontsize=8)
+                ax_db.tick_params(colors="#94a3b8", labelsize=7, axis="x", rotation=25)
+                ax_db.tick_params(colors="#94a3b8", labelsize=8, axis="y")
+                ax_db.spines[:].set_color("#334155")
+                ax_db.legend(fontsize=7.5, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1")
+                ax_db.grid(True, alpha=0.1, color="#334155", axis="y")
                 plt.tight_layout()
                 st.pyplot(fig_debt_bar)
                 plt.close(fig_debt_bar)
@@ -4132,22 +4121,22 @@ if "crm" in tab_map:
             st.markdown("### 🧮 Тарифний калькулятор (Правила НЕК «Укренерго» 2026)")
 
             st.markdown("""
-            <div style="background:#0f2a52;border-radius:10px;padding:1rem 1.4rem;border:1px solid #1e4478;margin-bottom:1.2rem;">
+            <div style="background:#1e293b;border-radius:10px;padding:1rem 1.4rem;border:1px solid #334155;margin-bottom:1.2rem;">
               <div style="color:#93c5fd;font-weight:700;font-size:0.9rem;margin-bottom:0.5rem;">💡 Діючі роздрібні тарифи на електроенергію (2026)</div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;font-size:0.85rem;">
-                <div style="background:#081a36;border-radius:8px;padding:0.6rem 0.8rem;">
-                  <div style="color:#6f8fbb;font-size:0.75rem;">⚡ Одноставковий</div>
+                <div style="background:#0f172a;border-radius:8px;padding:0.6rem 0.8rem;">
+                  <div style="color:#64748b;font-size:0.75rem;">⚡ Одноставковий</div>
                   <div style="color:#38bdf8;font-weight:700;font-size:1.1rem;">{single} грн/кВт·год</div>
-                  <div style="color:#2d5a94;font-size:0.72rem;">цілодобово</div>
+                  <div style="color:#475569;font-size:0.72rem;">цілодобово</div>
                 </div>
-                <div style="background:#081a36;border-radius:8px;padding:0.6rem 0.8rem;">
-                  <div style="color:#6f8fbb;font-size:0.75rem;">🌞 Двозонний</div>
+                <div style="background:#0f172a;border-radius:8px;padding:0.6rem 0.8rem;">
+                  <div style="color:#64748b;font-size:0.75rem;">🌞 Двозонний</div>
                   <div style="color:#fbbf24;font-weight:700;">День: {day} грн</div>
                   <div style="color:#60a5fa;font-weight:700;">Ніч: {night} грн</div>
-                  <div style="color:#2d5a94;font-size:0.72rem;">07:00–23:00 / 23:00–07:00</div>
+                  <div style="color:#475569;font-size:0.72rem;">07:00–23:00 / 23:00–07:00</div>
                 </div>
-                <div style="background:#081a36;border-radius:8px;padding:0.6rem 0.8rem;">
-                  <div style="color:#6f8fbb;font-size:0.75rem;">⚡🕐 Тризонний</div>
+                <div style="background:#0f172a;border-radius:8px;padding:0.6rem 0.8rem;">
+                  <div style="color:#64748b;font-size:0.75rem;">⚡🕐 Тризонний</div>
                   <div style="color:#ef4444;font-weight:700;">Пік: {peak} грн</div>
                   <div style="color:#fbbf24;font-weight:700;">Напівпік: {semi} грн</div>
                   <div style="color:#60a5fa;font-weight:700;">Провал/Ніч: {valley} грн</div>
@@ -4222,38 +4211,38 @@ if "crm" in tab_map:
                 _period_label = f"{UA_MONTHS[_today.month - 1]} {_today.year}".upper()
 
                 st.markdown(f"""
-                <div style="background:#0f2a52;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #1e4478;">
+                <div style="background:#1e293b;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #334155;">
                   <div style="color:#93c5fd;font-size:0.8rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:0.8rem;">
                     🧾 РОЗРАХУНОК — {_period_label}
                   </div>
-                  <table style="width:100%;font-size:0.85rem;border-collapse:collapse;color:#c9dbf5;">
-                    <tr style="border-bottom:1px solid #1e4478;">
-                      <th style="text-align:left;padding:4px 0;color:#6f8fbb;">Зона</th>
-                      <th style="text-align:right;color:#6f8fbb;">кВт·год</th>
-                      <th style="text-align:right;color:#6f8fbb;">Тариф</th>
-                      <th style="text-align:right;color:#6f8fbb;">Сума</th>
+                  <table style="width:100%;font-size:0.85rem;border-collapse:collapse;color:#cbd5e1;">
+                    <tr style="border-bottom:1px solid #334155;">
+                      <th style="text-align:left;padding:4px 0;color:#64748b;">Зона</th>
+                      <th style="text-align:right;color:#64748b;">кВт·год</th>
+                      <th style="text-align:right;color:#64748b;">Тариф</th>
+                      <th style="text-align:right;color:#64748b;">Сума</th>
                     </tr>
                     {"".join(f'<tr><td style="padding:4px 0">{b[0]}</td><td style="text-align:right">{b[1]:.1f}</td><td style="text-align:right">{b[2]}</td><td style="text-align:right;color:#38bdf8">{b[3]:.2f} грн</td></tr>' for b in breakdown)}
-                    <tr style="border-top:1px solid #1e4478;">
-                      <td colspan="3" style="padding:4px 0;color:#9db7da;">Разом за енергію:</td>
+                    <tr style="border-top:1px solid #334155;">
+                      <td colspan="3" style="padding:4px 0;color:#94a3b8;">Разом за енергію:</td>
                       <td style="text-align:right;color:#38bdf8;font-weight:700;">{charge_energy:.2f} грн</td>
                     </tr>
                     <tr>
-                      <td colspan="3" style="padding:4px 0;color:#9db7da;">ПДВ (20%):</td>
-                      <td style="text-align:right;color:#9db7da;">{pdv:.2f} грн</td>
+                      <td colspan="3" style="padding:4px 0;color:#94a3b8;">ПДВ (20%):</td>
+                      <td style="text-align:right;color:#94a3b8;">{pdv:.2f} грн</td>
                     </tr>
                     <tr>
-                      <td colspan="3" style="padding:4px 0;color:#9db7da;">Всього з ПДВ:</td>
+                      <td colspan="3" style="padding:4px 0;color:#94a3b8;">Всього з ПДВ:</td>
                       <td style="text-align:right;color:#f1f5f9;font-weight:600;">{total_with_pdv:.2f} грн</td>
                     </tr>
                     {"<tr><td colspan='3' style='padding:4px 0;color:#f59e0b;'>Борг попереднього місяця:</td><td style='text-align:right;color:#f59e0b;'>" + f"{prev_debt:.2f} грн</td></tr>" if prev_debt > 0 else ""}
                   </table>
-                  <div style="margin-top:1rem;background:#081a36;border-radius:8px;padding:0.8rem 1rem;
+                  <div style="margin-top:1rem;background:#0f172a;border-radius:8px;padding:0.8rem 1rem;
                               display:flex;justify-content:space-between;align-items:center;">
-                    <span style="color:#9db7da;font-size:0.9rem;font-weight:600;">💳 ДО ОПЛАТИ:</span>
+                    <span style="color:#94a3b8;font-size:0.9rem;font-weight:600;">💳 ДО ОПЛАТИ:</span>
                     <span style="color:#22c55e;font-size:1.5rem;font-weight:800;">{total_payable:.2f} грн</span>
                   </div>
-                  <div style="margin-top:0.5rem;font-size:0.75rem;color:#2d5a94;">
+                  <div style="margin-top:0.5rem;font-size:0.75rem;color:#475569;">
                     {payer_type} · Тип: {meter_type} · Спожито: {kwh_total:.1f} кВт·год
                   </div>
                 </div>
@@ -4269,17 +4258,17 @@ if "crm" in tab_map:
                     c_triple = round(kwh_total * 0.23 * TARIFF_PEAK + kwh_total * 0.55 * TARIFF_SEMI + kwh_total * 0.22 * TARIFF_VALLEY, 2)
 
                     fig_comp, ax_comp = plt.subplots(figsize=(5, 2.8))
-                    fig_comp.patch.set_facecolor("#081a36")
-                    ax_comp.set_facecolor("#0f2a52")
+                    fig_comp.patch.set_facecolor("#0f172a")
+                    ax_comp.set_facecolor("#1e293b")
                     labels_c = ["Одноставк.", "Двозонний", "Тризонний"]
                     vals_c   = [c_single, c_double, c_triple]
                     clrs_c   = ["#3b82f6","#f59e0b","#a855f7"]
-                    bars_c   = ax_comp.bar(labels_c, vals_c, color=clrs_c, width=0.5, edgecolor="#081a36")
+                    bars_c   = ax_comp.bar(labels_c, vals_c, color=clrs_c, width=0.5, edgecolor="#0f172a")
                     ax_comp.bar_label(bars_c, fmt="%.0f грн", color="#f1f5f9", fontsize=9, padding=3)
-                    ax_comp.set_ylabel("Вартість (грн)", color="#6f8fbb", fontsize=8)
-                    ax_comp.tick_params(colors="#9db7da", labelsize=9)
-                    ax_comp.spines[:].set_color("#1e4478")
-                    ax_comp.grid(True, alpha=0.1, color="#1e4478", axis="y")
+                    ax_comp.set_ylabel("Вартість (грн)", color="#64748b", fontsize=8)
+                    ax_comp.tick_params(colors="#94a3b8", labelsize=9)
+                    ax_comp.spines[:].set_color("#334155")
+                    ax_comp.grid(True, alpha=0.1, color="#334155", axis="y")
                     best = labels_c[vals_c.index(min(vals_c))]
                     ax_comp.set_title(f"Найвигідніший тариф: {best}", color="#22c55e", fontsize=9)
                     plt.tight_layout()
@@ -4379,23 +4368,23 @@ if "energy_balance" in tab_map:
         bar_colors_loss = [r["_color"] for r in balance_rows]
 
         fig_bal, ax_bal = plt.subplots(figsize=(11, 4.2))
-        fig_bal.patch.set_facecolor("#081a36")
-        ax_bal.set_facecolor("#0f2a52")
+        fig_bal.patch.set_facecolor("#0f172a")
+        ax_bal.set_facecolor("#1e293b")
         x_pos = np.arange(len(dist_labels))
         bar_w = 0.35
-        ax_bal.bar(x_pos - bar_w/2, released_vals, width=bar_w, color="#38bdf8", label="Відпущено в мережу", edgecolor="#081a36")
-        bars_consumed = ax_bal.bar(x_pos + bar_w/2, consumed_vals, width=bar_w, color=bar_colors_loss, label="Спожито (за облік.)", edgecolor="#081a36")
+        ax_bal.bar(x_pos - bar_w/2, released_vals, width=bar_w, color="#38bdf8", label="Відпущено в мережу", edgecolor="#0f172a")
+        bars_consumed = ax_bal.bar(x_pos + bar_w/2, consumed_vals, width=bar_w, color=bar_colors_loss, label="Спожито (за облік.)", edgecolor="#0f172a")
         for i, r in enumerate(balance_rows):
             ax_bal.text(x_pos[i], max(released_vals[i], consumed_vals[i]) + 0.3,
                         f"{r['Втрати, %']}%", ha="center", color=r["_color"], fontsize=8, fontweight="bold")
         ax_bal.set_xticks(x_pos)
-        ax_bal.set_xticklabels(dist_labels, color="#9db7da", fontsize=7.5, rotation=20)
-        ax_bal.tick_params(colors="#9db7da", labelsize=8, axis="y")
-        ax_bal.set_ylabel("млн кВт·год / місяць", color="#6f8fbb", fontsize=8)
-        ax_bal.spines[:].set_color("#1e4478")
-        ax_bal.grid(True, alpha=0.1, color="#1e4478", axis="y")
-        ax_bal.legend(fontsize=8, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5")
-        ax_bal.set_title("Підпис над стовпчиками — % нетехнічних втрат (колір = рівень тригера)", color="#6f8fbb", fontsize=8.5)
+        ax_bal.set_xticklabels(dist_labels, color="#94a3b8", fontsize=7.5, rotation=20)
+        ax_bal.tick_params(colors="#94a3b8", labelsize=8, axis="y")
+        ax_bal.set_ylabel("млн кВт·год / місяць", color="#64748b", fontsize=8)
+        ax_bal.spines[:].set_color("#334155")
+        ax_bal.grid(True, alpha=0.1, color="#334155", axis="y")
+        ax_bal.legend(fontsize=8, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1")
+        ax_bal.set_title("Підпис над стовпчиками — % нетехнічних втрат (колір = рівень тригера)", color="#64748b", fontsize=8.5)
         plt.tight_layout()
         st.pyplot(fig_bal)
         plt.close(fig_bal)
@@ -4413,7 +4402,7 @@ if "energy_balance" in tab_map:
 
         def _color_balance_status(val):
             colors = {"🔴 Критичний розрив": "#ef4444", "🟡 Підвищені втрати": "#f59e0b", "🟢 Технічна норма": "#22c55e"}
-            return f"color: {colors.get(val, '#9db7da')}; font-weight: bold"
+            return f"color: {colors.get(val, '#94a3b8')}; font-weight: bold"
 
         st.dataframe(style_map(balance_display_df.style, _color_balance_status, ["Статус"]),
                      use_container_width=True, hide_index=True)
@@ -4427,8 +4416,8 @@ if "energy_balance" in tab_map:
             key="energy_balance_district_select"
         )
         fig_loss_trend, ax_loss_trend = plt.subplots(figsize=(9, 3.6))
-        fig_loss_trend.patch.set_facecolor("#081a36")
-        ax_loss_trend.set_facecolor("#0f2a52")
+        fig_loss_trend.patch.set_facecolor("#0f172a")
+        ax_loss_trend.set_facecolor("#1e293b")
         palette_loss = ["#38bdf8", "#a855f7", "#10b981", "#f59e0b", "#f87171", "#34d399", "#60a5fa", "#fbbf24"]
         for i, d in enumerate(CRM_DISTRICTS):
             if d["name"] in selected_loss_districts:
@@ -4437,11 +4426,11 @@ if "energy_balance" in tab_map:
                                     linewidth=2, color=palette_loss[i % len(palette_loss)], label=d["name"][:20])
         ax_loss_trend.axhline(y=ENERGY_LOSS_TRIGGER_PCT, color="#ef4444", linestyle="--", linewidth=1.2,
                                alpha=0.8, label=f"Тригер {ENERGY_LOSS_TRIGGER_PCT:.0f}%")
-        ax_loss_trend.set_ylabel("Втрати, %", color="#6f8fbb", fontsize=8)
-        ax_loss_trend.tick_params(colors="#9db7da", labelsize=8)
-        ax_loss_trend.spines[:].set_color("#1e4478")
-        ax_loss_trend.legend(fontsize=7, facecolor="#0f2a52", edgecolor="#1e4478", labelcolor="#c9dbf5", loc="upper left")
-        ax_loss_trend.grid(True, alpha=0.1, color="#1e4478")
+        ax_loss_trend.set_ylabel("Втрати, %", color="#64748b", fontsize=8)
+        ax_loss_trend.tick_params(colors="#94a3b8", labelsize=8)
+        ax_loss_trend.spines[:].set_color("#334155")
+        ax_loss_trend.legend(fontsize=7, facecolor="#1e293b", edgecolor="#334155", labelcolor="#cbd5e1", loc="upper left")
+        ax_loss_trend.grid(True, alpha=0.1, color="#334155")
         plt.tight_layout()
         st.pyplot(fig_loss_trend)
         plt.close(fig_loss_trend)
