@@ -77,3 +77,11 @@ def test_incident_note_and_cancel():
     at.button(key=f"inc_cancel_{key}").click().run()
     inc = at.session_state["incidents"][0]
     assert not at.exception and inc["cancelled"] and len(inc["notes"]) == 1
+
+
+def test_home_broadcast():
+    at = session("dispatcher")
+    n = len(at.session_state["notifications"])
+    at.radio(key="home_view").set_value("Україна").run()
+    at.button(key="home_send").click().run()
+    assert not at.exception and len(at.session_state["notifications"]) == n + 1
