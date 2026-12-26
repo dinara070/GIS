@@ -4766,7 +4766,8 @@ if "board" in tab_map:
 if "incidents" in tab_map:
     with tab_map["incidents"]:
         incidents.render(current_user, user_role, BRIGADE_NAMES,
-                         list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
+                         list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0],
+                         check_stock_warnings_for_object, render_stock_warnings)
 
 extras.render(tab_map, role=user_role, user=current_user, safe=csv_safe,
               ppe=get_ppe_status, off=get_off_hours_for_queue,
