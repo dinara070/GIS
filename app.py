@@ -12,6 +12,7 @@ import random
 import shared_store
 import board
 import extras
+import home
 import incidents
 from html import escape as esc
 
@@ -1270,6 +1271,7 @@ def generate_demo_voltage_log(nominal=220, hours=24, seed=7):
 
 if "home" in tab_map:
     with tab_map["home"]:
+        home.render(current_user, user_role, list(NOTIFY_PRIORITIES)[0], NOTIFY_CHANNELS[0])
         st.markdown("""
         <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#0f172a 100%);
                     border-radius:16px;padding:3rem 2.5rem 2.5rem;margin-bottom:2rem;
