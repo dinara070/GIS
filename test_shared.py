@@ -45,3 +45,10 @@ def test_new_actions():
     at.button(key="x_done0").click().run()
     assert not at.exception
     assert any(j["Статус"] == "Виконано" for j in at.session_state["schedule_data"])
+
+
+def test_board_dispatch():
+    at = session("dispatcher")
+    n = len(at.session_state["notifications"])
+    at.button(key="board_send").click().run()
+    assert not at.exception and len(at.session_state["notifications"]) == n + 1
