@@ -34,3 +34,14 @@ def test_board_search():
 @pytest.mark.parametrize("role", ["admin", "dispatcher", "brigade", "crm"])
 def test_every_role_renders(role):
     assert not session(role).exception
+
+
+def test_new_actions():
+    at = session("admin")
+    log_n, late = len(at.session_state["log_data"]), at.metric
+    at.text_input(key="x_lt").set_value("Перевірка").run()
+    at.button(key="x_ladd").click().run()
+    assert not at.exception and len(at.session_state["log_data"]) == log_n + 1
+    at.button(key="x_done0").click().run()
+    assert not at.exception
+    assert any(j["Статус"] == "Виконано" for j in at.session_state["schedule_data"])
