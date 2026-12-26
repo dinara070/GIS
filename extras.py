@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 H = {}
+OPEN = {'lms', 'log', 'diagnostics', 'schedule', 'data', 'structure', 'analytics'}
 
 
 def add(tab, title):
@@ -106,12 +107,18 @@ def documents(c):
     table(sorted(rows, key=lambda r: dt.datetime.strptime(r["Термін дії до"], "%d.%m.%Y %H:%M")))
 
 
-@add("lms", "Рейтинг працівників")
+@add("lms", "Тренажер: одне питання без оцінки")
 def lms(c):
-    a = pd.DataFrame(st.session_state.lms_test_attempts)
-    if len(a):
-        top = a.groupby("employee_name")["score_pct"].mean().round().sort_values(ascending=False)
-        table(top.rename("Середній бал, %").reset_index().rename(columns={"employee_name": "Працівник"}))
+    bank = {q["question"]: q for q in c["questions"]}
+    topic = st.selectbox("Тема", sorted({q["topic"] for q in bank.values()}), key="x_topic")
+    q = bank[st.selectbox("Питання", [t for t, v in bank.items() if v["topic"] == topic], key="x_qn")]
+    pick = st.radio("Ваша відповідь", q["options"], index=None, key=f"x_ans_{q['id']}")
+    if pick:
+        right = q["options"][q["correct"]]
+        if pick == right:
+            st.success("Правильно!")
+        else:
+            st.error(f"Ні. Правильна відповідь: {right}")
 
 
 @add("ukrenergo", "Коли не буде світла")
@@ -129,28 +136,53 @@ def mobile(c):
                        f"https://www.google.com/maps/dir/?api=1&destination={o['latitude']},{o['longitude']}")
 
 
-@add("structure", "Навантаження на структурні одиниці")
+@add("structure", "Паспорт структурної одиниці")
 def structure(c):
-    table([{"СО": so, "Об'єктів": sum(o["subdivision"] == so for o in st.session_state.objects),
-            "З відхиленнями": sum(o["subdivision"] == so and o["status"] != "Нормальна"
-                                  for o in st.session_state.objects)}
-           for so in st.session_state.org_structure])
+    s = st.session_state
+    so = st.selectbox("СО", list(s.org_structure), key="x_so")
+    objs = [o for o in s.objects if o["subdivision"] == so]
+    low = [i for i in s.inventory if i["СО"] == so and i["Кількість"] < i["Мін. запас"]]
+    a, b, d = st.columns(3)
+    a.metric("Об'єктів", len(objs))
+    b.metric("З відхиленнями", sum(o["status"] != "Нормальна" for o in objs))
+    d.metric("Дефіцит позицій", len(low))
+    st.write("Дільниці: " + ", ".join(s.org_structure[so]["дільниці"]))
+    table([{"Об'єкт": o["name"], "Стан": o["status"], "Критичність": o["criticality"]} for o in objs],
+          "Об'єктів ще не додано.")
 
 
-@add("analytics", "Стан мережі")
+@add("analytics", "Рейтинг ризику: куди їхати спочатку")
 def analytics(c):
-    s = pd.Series([o["status"] for o in st.session_state.objects])
-    st.metric("Об'єктів у нормі", f"{(s == 'Нормальна').mean():.0%}")
-    st.bar_chart(s.value_counts(), horizontal=True)
+    weight = {"Критична": 4, "Висока": 3, "Середня": 2, "Низька": 1}
+    state = {"АВАРІЯ": 5, "Попередження": 2}
+    rows = []
+    for o in st.session_state.objects:
+        events = sum(e["Об'єкт"] == o["name"] for e in st.session_state.log_data)
+        score = weight.get(o["criticality"], 1) + state.get(o["status"], 0) + events
+        rows.append({"Об'єкт": o["name"], "Бали": score, "Стан": o["status"], "Подій": events})
+    rows.sort(key=lambda r: -r["Бали"])
+    st.caption("Бали = критичність (1–4) + стан (аварія 5, попередження 2) + кількість подій у журналі")
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={
+        "Бали": st.column_config.ProgressColumn(min_value=0, max_value=max([r["Бали"] for r in rows] + [1]),
+                                                format="%d")})
 
 
-@add("diagnostics", "Швидка перевірка напруги")
+@add("diagnostics", "Падіння напруги в лінії 0,4 кВ")
 def diag(c):
-    nom = st.radio("Номінал, В", [230, 220, 400], horizontal=True, key="x_nom")
-    v = st.number_input("Виміряна напруга, В", 0.0, 500.0, float(nom), key="x_v")
-    d = (v - nom) / nom * 100
-    show = st.success if abs(d) <= 5 else st.warning if abs(d) <= 10 else st.error
-    show(f"Відхилення {d:+.1f}% (норма ±5%, гранично ±10%)")
+    a, b = st.columns(2)
+    power = a.number_input("Навантаження, кВт", 0.1, 500.0, 30.0, key="x_p")
+    length = b.number_input("Довжина лінії, м", 1.0, 5000.0, 300.0, key="x_l")
+    area = a.selectbox("Переріз алюмінієвого проводу, мм²", [16, 25, 35, 50, 70, 95, 120], 3, key="x_s")
+    cos = b.slider("cos φ", 0.7, 1.0, 0.9, key="x_cos")
+    amps = power * 1000 / (math.sqrt(3) * 380 * cos)
+    ohm_km = 29.4 / area * cos + 0.35 * math.sqrt(1 - cos ** 2)
+    drop = math.sqrt(3) * amps * ohm_km * length / 1000 / 380 * 100
+    a.metric("Струм", f"{amps:.0f} А")
+    b.metric("Падіння напруги", f"{drop:.1f} %")
+    show = st.success if drop <= 5 else st.warning if drop <= 10 else st.error
+    show("У межах 5%." if drop <= 5 else "Понад 5%: перевірте переріз або довжину лінії.")
+    st.caption("Орієнтовно: трифазна повітряна лінія, навантаження в кінці, x = 0,35 Ом/км. "
+               "Допустимий струм проводу перевіряйте окремо.")
 
 
 @add("crm", "Калькулятор розстрочки боргу")
@@ -169,29 +201,58 @@ def balance(c):
     st.metric("Втрати", f"{(sent - used) / sent:.1%}", f"{sent - used:,.0f} кВт·год", delta_color="off")
 
 
-@add("log", "Події за типами")
+@add("log", "Новий запис та історія об'єкта")
 def log(c):
-    st.bar_chart(pd.Series([e["Тип"] for e in st.session_state.log_data]).value_counts())
+    new, history = st.tabs(["Додати подію", "Історія об'єкта"])
+    with new:
+        o = obj("Об'єкт", "x_lo")
+        kind = st.selectbox("Тип", ["Аварія", "Ремонт", "Інспекція", "Планове ТО"], key="x_lk")
+        level = st.select_slider("Критичність", ["Низька", "Середня", "Висока", "Критична"], key="x_lv")
+        text = st.text_input("Що сталося", key="x_lt")
+        if st.button("Записати в журнал", key="x_ladd"):
+            if o and text.strip():
+                st.session_state.log_data.insert(0, {
+                    "Час": f"{dt.datetime.now():%d.%m %H:%M}", "Тип": kind, "Об'єкт": o["name"],
+                    "Опис": f"{text.strip()} ({c['user']['display_name']})", "Критичність": level})
+                st.rerun()
+            st.warning("Опишіть подію.")
+    with history:
+        o = obj("Показати історію", "x_hist")
+        if o:
+            table([e for e in st.session_state.log_data if e["Об'єкт"] == o["name"]], "Подій не було.")
 
 
-@add("schedule", "Запланувати роботи")
+@add("schedule", "Прострочені роботи та календар")
 def schedule(c):
-    o = obj("Об'єкт", "x_to")
-    day = st.date_input("Дата", min_value=dt.date.today(), key="x_day")
-    work = st.text_input("Вид робіт", key="x_work")
-    if st.button("Додати до графіка", key="x_add"):
-        if o and work.strip():
-            st.session_state.schedule_data.append(
-                {"Дата": f"{day:%Y-%m-%d}", "Об'єкт": o["name"], "Вид робіт": work.strip(), "Статус": "Заплановано"})
+    jobs = st.session_state.schedule_data
+    today = f"{dt.date.today():%Y-%m-%d}"
+    late = [j for j in jobs if j["Дата"] < today and j["Статус"] != "Виконано"]
+    st.metric("Прострочено", len(late))
+    for n, j in enumerate(late):
+        a, b = st.columns([4, 1])
+        a.text(f"{j['Дата']}  {j['Вид робіт']}  ({j["Об'єкт"]})")
+        if b.button("Виконано", key=f"x_done{n}"):
+            j["Статус"] = "Виконано"
             st.rerun()
-        st.warning("Вкажіть вид робіт.")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GIS dispatch//UK"]
+    for n, j in enumerate(jobs):
+        title = f"{j["Об'єкт"]}: {j['Вид робіт']}".replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
+        lines += ["BEGIN:VEVENT", f"UID:to-{n}@gis", f"DTSTAMP:{dt.datetime.now():%Y%m%dT%H%M%S}",
+                  f"DTSTART;VALUE=DATE:{j['Дата'].replace('-', '')}", "SUMMARY:" + title, "END:VEVENT"]
+    st.download_button("Додати графік у календар (.ics)", "\r\n".join(lines + ["END:VCALENDAR"]),
+                       "grafik.ics", key="x_ics")
 
 
-@add("data", "Резервна копія")
-def backup(c):
-    keys = ("objects", "client_requests", "inventory", "permits", "log_data", "schedule_data", "notifications")
-    st.download_button("Завантажити JSON", json.dumps({k: st.session_state[k] for k in keys},
-                       ensure_ascii=False, default=str, indent=1), "backup.json", key="x_bak")
+@add("data", "Перевірка цілісності даних")
+def integrity(c):
+    s = st.session_state
+    known = {o["name"] for o in s.objects}
+    sources = {"Журнал подій": s.log_data, "Графік ТО": s.schedule_data, "Наряди": s.permits}
+    rows = [{"Розділ": name, "Невідомий об'єкт": r["Об'єкт"]} for name, items in sources.items()
+            for r in items if r["Об'єкт"] not in known and not str(r["Об'єкт"]).startswith(("Бригада", "Усі"))]
+    for col, (name, items) in zip(st.columns(len(sources)), sources.items()):
+        col.metric(name, len(items))
+    table(rows, "Усі записи посилаються на наявні об'єкти.")
 
 
 @add("users", "Генератор надійного пароля")
@@ -203,5 +264,5 @@ def password(c):
 def render(tab_map, **ctx):
     for key, (title, fn) in H.items():
         if key in tab_map:
-            with tab_map[key], st.expander(f"✨ {title}"):
+            with tab_map[key], st.expander(f"✨ {title}", expanded=key in OPEN):
                 fn(ctx)
