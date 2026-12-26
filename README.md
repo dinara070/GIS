@@ -14,7 +14,7 @@
 
 ## Технологічний стек:
 - Мова програмування: Python 3.11+.
-- Frontend-фреймворк: Streamlit (версія 1.37+).
+- Frontend-фреймворк: Streamlit (версія 1.39+).
 - Візуалізація та ГІС: Folium, streamlit-folium, Matplotlib.
 - Обробка даних: Pandas, NumPy, JSON, IO.
 - Архітектура: Рольова модель доступу (Admin, Dispatcher, Brigade, CRM) з інтеграцією аудиту дій (оперативний журнал подій).
