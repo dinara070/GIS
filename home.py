@@ -46,6 +46,7 @@ def draw(view, objects, incidents):
         tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False)).add_to(m)
     if ukraine:
         return m
+    m.fit_bounds([[48.0, 27.35], [49.9, 30.1]])  # уся область у кадрі
     for town, point in BASES.items():
         folium.CircleMarker(point, radius=6, color="#1d4ed8", fill=True,
                             tooltip=f"База СО: {town}").add_to(m)
@@ -62,6 +63,7 @@ def render(user, role, priority, channel):
     s = st.session_state
     now = dt.datetime.now(ZoneInfo("Europe/Kyiv"))
     hello = "Доброго ранку" if 5 <= now.hour < 12 else "Добрий день" if 12 <= now.hour < 18 else "Добрий вечір"
+    st.divider()
     st.subheader(f"{hello}, {user['display_name']}")
     st.caption(f"{now:%d.%m.%Y, %H:%M} за Києвом")
 
@@ -80,7 +82,7 @@ def render(user, role, priority, channel):
         for n, col in enumerate(st.columns(3)):
             with col.container(border=True):
                 st.metric(["Сьогодні", "Завтра", "Післязавтра"][n],
-                          f"{w['temperature_2m_min'][n]:.0f}…{w['temperature_2m_max'][n]:.0f} °C")
+                          f"{round(w['temperature_2m_min'][n])}…{round(w['temperature_2m_max'][n])} °C")
                 gust, rain = w["wind_gusts_10m_max"][n], w["precipitation_sum"][n]
                 st.write(f"Пориви до {gust:.0f} м/с, опади {rain:.1f} мм")
                 if gust >= 15:
@@ -94,7 +96,7 @@ def render(user, role, priority, channel):
     st.markdown("#### Карта")
     view = st.radio("Масштаб", ["Вінницька область", "Україна"], horizontal=True, key="home_view")
     if folium:
-        st_folium(draw(view, s.objects, incidents), height=480, use_container_width=True,
+        st_folium(draw(view, s.objects, incidents), height=620, use_container_width=True,
                   returned_objects=[], key=f"home_map_{view}")
         st.caption("Зелений: норма. Жовтий: попередження. Червоний: аварія. Синє коло: база СО. "
                    "Межі: OpenStreetMap.")
@@ -123,4 +125,3 @@ def render(user, role, priority, channel):
                     "Статус": "Доставлено", "Прочитано_ким": []})
                 st.success("Сповіщення створено в системі.")
     st.caption("Екстрені служби: 101 пожежна, 102 поліція, 103 швидка, 112 єдиний номер.")
-    st.divider()
